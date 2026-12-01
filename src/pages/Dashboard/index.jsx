@@ -351,19 +351,19 @@ const Dashboard = () => {
       status: "EM_ABERTO",
       label: "Em aberto",
       quantidade: quantidadeEmAberto,
-      cor: "#f97316",
+      cor: "var(--chart-orange, #f97316)",
     },
     {
       status: "AGENDADA",
       label: "Agendadas",
       quantidade: quantidadeAgendadas,
-      cor: "#3b82f6",
+      cor: "var(--chart-blue, #3b82f6)",
     },
     {
       status: "FINALIZADA",
       label: "Finalizadas",
       quantidade: osFinalizadas,
-      cor: "#22c55e",
+      cor: "var(--chart-green, #22c55e)",
     },
   ]
     .filter((item) => item.quantidade > 0)
@@ -602,7 +602,7 @@ const Dashboard = () => {
                     layout="vertical"
                     margin={{ top: 8, right: 34, bottom: 8, left: 12 }}
                   >
-                    <CartesianGrid stroke="rgba(148, 163, 184, 0.1)" horizontal={false} />
+                    <CartesianGrid stroke="var(--chart-grid, rgba(148, 163, 184, 0.1))" horizontal={false} />
                     <XAxis
                       type="number"
                       tickFormatter={(valor) =>
@@ -611,14 +611,14 @@ const Dashboard = () => {
                           maximumFractionDigits: 1,
                         })
                       }
-                      stroke="#94a3b8"
+                      stroke="var(--theme-text-muted, #94a3b8)"
                       fontSize={12}
                     />
                     <YAxis
                       type="category"
                       dataKey="nome"
                       width={160}
-                      tick={{ fill: "#e2e8f0", fontSize: 13, fontWeight: 700 }}
+                      tick={{ fill: "var(--theme-text-primary, #e2e8f0)", fontSize: 13, fontWeight: 700 }}
                       tickFormatter={(nome) =>
                         nome.length > 22 ? `${nome.slice(0, 20)}…` : nome
                       }
@@ -626,7 +626,7 @@ const Dashboard = () => {
                     <Tooltip content={tooltipValorEstoque} cursor={{ fill: "rgba(139, 92, 246, 0.08)" }} />
                     <Bar
                       dataKey="valorTotal"
-                      fill="#8b5cf6"
+                      fill="var(--chart-violet, #8b5cf6)"
                       radius={[0, 8, 8, 0]}
                       minPointSize={3}
                       cursor="pointer"
@@ -689,7 +689,7 @@ const Dashboard = () => {
                     innerRadius="62%"
                     outerRadius="88%"
                     paddingAngle={4}
-                    stroke="rgba(31, 33, 55, 0.95)"
+                    stroke="var(--chart-separator, rgba(31, 33, 55, 0.95))"
                     strokeWidth={4}
                   >
                     {dadosGraficoOs.map((item) => (
@@ -700,10 +700,10 @@ const Dashboard = () => {
                   <Tooltip
                     formatter={(value, name) => [`${value} OS`, name]}
                     contentStyle={{
-                      backgroundColor: "#1f2137",
+                      backgroundColor: "var(--raised-surface, #1f2137)",
                       border: "1px solid rgba(139, 92, 246, 0.25)",
                       borderRadius: "10px",
-                      color: "#fff",
+                      color: "var(--theme-text-primary, #fff)",
                     }}
                   />
                 </PieChart>

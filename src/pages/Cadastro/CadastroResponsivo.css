@@ -1,10 +1,10 @@
 .cadastro-base-page .documento-erro {
-  color: #dc2626;
+  color: var(--text-red, #dc2626);
   font-size: 0.875rem;
 }
 
 .cadastro-base-page .cnpj-consulta-status {
-  color: #64748b;
+  color: var(--theme-text-muted, #64748b);
   font-size: 0.875rem;
 }
 

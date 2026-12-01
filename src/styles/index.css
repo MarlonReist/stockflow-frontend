@@ -49,9 +49,10 @@ html {
 body {
   min-height: 100vh;
   font-family: Arial, Helvetica, sans-serif;
-  background:
+  background: var(--page-background,
     radial-gradient(circle at 100% 0%, rgba(37, 99, 235, 0.16), transparent 34%),
-    linear-gradient(90deg, #111225 0%, #12172f 48%, #102846 100%);
+    linear-gradient(90deg, #111225 0%, #12172f 48%, #102846 100%)
+  );
   color: var(--foreground);
 }
 

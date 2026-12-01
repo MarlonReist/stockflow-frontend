@@ -22,7 +22,7 @@
   border: 1px solid var(--border-purple-subtle);
   border-radius: var(--radius-xl);
   background: var(--bg-card);
-  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.16);
+  box-shadow: 0 14px 32px rgb(var(--shadow-rgb, 0 0 0) / 0.16);
 }
 
 .tempo-atendimento-campo {
@@ -49,7 +49,7 @@
   background: var(--bg-input);
   color: var(--text-primary);
   font: inherit;
-  color-scheme: dark;
+  color-scheme: var(--control-scheme, dark);
 }
 
 .tempo-atendimento-acoes {
@@ -63,7 +63,7 @@
   padding: 0 20px;
   border: 1px solid rgba(96, 165, 250, 0.45);
   border-radius: 10px;
-  background: linear-gradient(135deg, #7c3aed, #2563eb);
+  background: var(--action-gradient, linear-gradient(135deg, #7c3aed, #2563eb));
   color: #fff;
   font: inherit;
   font-weight: 800;
@@ -79,7 +79,7 @@
 .tempo-atendimento-erro {
   grid-column: 1 / -1;
   margin: 0;
-  color: #fecaca;
+  color: var(--text-red, #fecaca);
   font-size: 14px;
 }
 
@@ -89,7 +89,7 @@
   border: 1px solid var(--border-purple-subtle);
   border-radius: var(--radius-xl);
   background: var(--bg-card);
-  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.16);
+  box-shadow: 0 14px 32px rgb(var(--shadow-rgb, 0 0 0) / 0.16);
 }
 
 .tempo-atendimento-resultado-header {
@@ -98,7 +98,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  border-bottom: 1px solid rgba(148, 163, 184, 0.1);
+  border-bottom: 1px solid rgb(var(--neutral-line-rgb, 148 163 184) / 0.1);
 }
 
 .tempo-atendimento-resultado-header h2 {
@@ -137,7 +137,7 @@
 .tempo-atendimento-table th,
 .tempo-atendimento-table td {
   padding: 14px 16px;
-  border-bottom: 1px solid rgba(148, 163, 184, 0.08);
+  border-bottom: 1px solid rgb(var(--neutral-line-rgb, 148 163 184) / 0.08);
   color: var(--text-secondary);
   font-size: 13px;
   text-align: left;
@@ -145,12 +145,12 @@
 
 .tempo-atendimento-table th {
   color: var(--text-primary);
-  background: rgba(255, 255, 255, 0.02);
+  background: rgb(var(--neutral-tint-rgb, 255 255 255) / 0.02);
 }
 
 .tempo-atendimento-table td:first-child,
 .tempo-atendimento-table td:last-child {
-  color: #93c5fd;
+  color: var(--text-blue, #93c5fd);
   font-weight: 800;
 }
 

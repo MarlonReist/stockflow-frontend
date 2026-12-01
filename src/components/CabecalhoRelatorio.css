@@ -20,16 +20,16 @@
   justify-content: center;
   border: 1px solid var(--border-purple-soft);
   border-radius: 12px;
-  background-color: rgba(255, 255, 255, 0.03);
+  background-color: rgb(var(--neutral-tint-rgb, 255 255 255) / 0.03);
   color: var(--text-secondary);
   cursor: pointer;
 }
 
 .relatorio-voltar:hover {
   color: var(--text-primary);
-  background-color: rgba(255, 255, 255, 0.07);
+  background-color: rgb(var(--neutral-tint-rgb, 255 255 255) / 0.07);
   border-color: rgba(167, 139, 250, 0.45);
-  box-shadow: 0 8px 18px rgba(0, 0, 0, 0.16);
+  box-shadow: 0 8px 18px rgb(var(--shadow-rgb, 0 0 0) / 0.16);
 }
 
 .relatorio-voltar:focus-visible {

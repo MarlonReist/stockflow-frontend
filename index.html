@@ -1,9 +1,18 @@
 <!doctype html>
-<html lang="pt-BR">
+<html lang="pt-BR" data-theme="padrao">
   <head>
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <script>
+      try {
+        const tema = localStorage.getItem("stockflow_theme");
+        if (tema === "claro" || tema === "escuro") document.documentElement.dataset.theme = tema;
+      } catch {
+        // O tema Padrão também funciona com o armazenamento bloqueado.
+      }
+    </script>
+    <link rel="stylesheet" href="/src/styles/themes.css" />
     <title>stockflow</title>
   </head>
   <body>

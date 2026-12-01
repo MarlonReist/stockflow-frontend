@@ -102,7 +102,7 @@
 .detalhe-conferencia-table th,
 .detalhe-conferencia-table td {
   padding: 14px 16px;
-  border-bottom: 1px solid rgba(148, 163, 184, 0.12);
+  border-bottom: 1px solid rgb(var(--neutral-line-rgb, 148 163 184) / 0.12);
   text-align: left;
   white-space: nowrap;
 }
@@ -244,14 +244,14 @@
 }
 
 .ajuste-status.sem-divergencia {
-  border-color: rgba(148, 163, 184, 0.3);
+  border-color: rgb(var(--neutral-line-rgb, 148 163 184) / 0.3);
   color: var(--text-secondary);
-  background: rgba(148, 163, 184, 0.08);
+  background: rgb(var(--neutral-line-rgb, 148 163 184) / 0.08);
 }
 
 .ajuste-status.ajustado {
   border-color: rgba(34, 197, 94, 0.35);
-  color: #86efac;
+  color: var(--text-green, #86efac);
   background: rgba(34, 197, 94, 0.1);
 }
 
@@ -268,20 +268,20 @@
 
 .divergencia-positiva {
   border-color: rgba(245, 158, 11, 0.35);
-  color: #fcd34d;
+  color: var(--text-amber, #fcd34d);
   background: rgba(245, 158, 11, 0.1);
 }
 
 .divergencia-negativa {
   border-color: rgba(239, 68, 68, 0.35);
-  color: #fca5a5;
+  color: var(--text-red, #fca5a5);
   background: rgba(239, 68, 68, 0.1);
 }
 
 .divergencia-zero {
-  border-color: rgba(148, 163, 184, 0.3);
+  border-color: rgb(var(--neutral-line-rgb, 148 163 184) / 0.3);
   color: var(--text-secondary);
-  background: rgba(148, 163, 184, 0.08);
+  background: rgb(var(--neutral-line-rgb, 148 163 184) / 0.08);
 }
 
 .detalhe-conferencia-message {
@@ -289,7 +289,7 @@
   padding: 14px 16px;
   border: 1px solid rgba(239, 68, 68, 0.3);
   border-radius: var(--radius-lg);
-  color: #fecaca;
+  color: var(--text-red, #fecaca);
   background: rgba(239, 68, 68, 0.1);
 }
 

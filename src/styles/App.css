@@ -19,13 +19,13 @@
 
 .sidebar-header {
   padding: 0 8px 18px;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  border-bottom: 1px solid rgb(var(--neutral-tint-rgb, 255 255 255) / 0.06);
   text-align: center;
 }
 
 .sidebar-header h1 {
   margin: 0;
-  color: #a78bfa;
+  color: var(--text-violet, #a78bfa);
   font-size: 24px;
   font-weight: 700;
 }
@@ -61,7 +61,7 @@
   display: flex;
   align-items: center;
   gap: 12px;
-  color: #d7d9e8;
+  color: var(--sidebar-foreground, #d7d9e8);
   background: transparent;
   border: 1px solid transparent;
   text-decoration: none;
@@ -96,22 +96,22 @@
 
 .sidebar-link:hover,
 .sidebar-toggle:hover {
-  background-color: rgba(255, 255, 255, 0.05);
-  color: #ffffff;
+  background-color: rgb(var(--neutral-tint-rgb, 255 255 255) / 0.05);
+  color: var(--theme-text-primary, #ffffff);
 }
 
 .sidebar-toggle.open {
   border-color: transparent;
-  background-color: rgba(255, 255, 255, 0.04);
-  color: #f3f4f6;
+  background-color: rgb(var(--neutral-tint-rgb, 255 255 255) / 0.04);
+  color: var(--theme-text-primary, #f3f4f6);
 }
 
 .sidebar-toggle.open .sidebar-item-content svg {
-  color: #f3f4f6;
+  color: var(--theme-text-primary, #f3f4f6);
 }
 
 .sidebar-chevron {
-  color: #c7c9d9;
+  color: var(--theme-text-secondary, #c7c9d9);
   transition: transform 0.2s ease;
 }
 
@@ -127,7 +127,7 @@
 }
 
 .sidebar-submenu a {
-  color: #b8bdd3;
+  color: var(--theme-text-secondary, #b8bdd3);
   text-decoration: none;
   padding: 12px 16px;
   border-radius: 8px;
@@ -136,8 +136,8 @@
 }
 
 .sidebar-submenu a:hover {
-  color: #ffffff;
-  background-color: rgba(255, 255, 255, 0.06);
+  color: var(--theme-text-primary, #ffffff);
+  background-color: rgb(var(--neutral-tint-rgb, 255 255 255) / 0.06);
 }
 
 .sidebar-submenu a.active {
@@ -173,13 +173,13 @@
   align-items: center;
   justify-content: center;
   padding: 0;
-  border: 1px solid rgba(148, 163, 184, 0.16);
+  border: 1px solid rgb(var(--neutral-line-rgb, 148 163 184) / 0.16);
   border-radius: 50%;
-  background-color: rgba(13, 18, 35, 0.48);
+  background-color: rgb(var(--raised-rgb, 13 18 35) / 0.48);
   color: var(--text-primary);
   font-family: inherit;
   cursor: pointer;
-  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.18);
+  box-shadow: 0 14px 34px rgb(var(--shadow-rgb, 0 0 0) / 0.18);
   backdrop-filter: blur(10px);
   transition:
     border-color 0.2s ease,
@@ -189,8 +189,8 @@
 
 .user-menu-button:hover {
   border-color: rgba(167, 139, 250, 0.32);
-  background-color: rgba(18, 24, 45, 0.68);
-  box-shadow: 0 18px 38px rgba(0, 0, 0, 0.24);
+  background-color: rgb(var(--raised-rgb, 18 24 45) / 0.68);
+  box-shadow: 0 18px 38px rgb(var(--shadow-rgb, 0 0 0) / 0.24);
 }
 
 .user-menu-avatar {
@@ -202,8 +202,8 @@
   border-radius: 999px;
   background:
     linear-gradient(135deg, rgba(124, 58, 237, 0.32), rgba(37, 99, 235, 0.22)),
-    rgba(15, 23, 42, 0.62);
-  color: rgba(226, 232, 240, 0.9);
+    rgb(var(--inset-rgb, 15 23 42) / 0.62);
+  color: var(--theme-text-primary, rgba(226, 232, 240, 0.9));
 }
 
 .user-menu-avatar svg {
@@ -220,7 +220,7 @@
   border: 1px solid var(--border-purple-subtle);
   border-radius: 12px;
   background-color: var(--bg-card);
-  box-shadow: 0 20px 45px rgba(0, 0, 0, 0.36);
+  box-shadow: 0 20px 45px rgb(var(--shadow-rgb, 0 0 0) / 0.36);
 }
 
 .user-menu-info {
@@ -229,7 +229,7 @@
   gap: 4px;
   padding: 4px 4px 12px;
   margin-bottom: 10px;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  border-bottom: 1px solid rgb(var(--neutral-tint-rgb, 255 255 255) / 0.08);
 }
 
 .user-menu-info strong {
@@ -259,9 +259,9 @@
   justify-content: center;
   gap: 8px;
   margin-top: 8px;
-  border: 1px solid rgba(148, 163, 184, 0.16);
+  border: 1px solid rgb(var(--neutral-line-rgb, 148 163 184) / 0.16);
   border-radius: 9px;
-  background-color: rgba(15, 23, 42, 0.28);
+  background-color: rgb(var(--inset-rgb, 15 23 42) / 0.28);
   color: var(--text-secondary);
   font-family: inherit;
   font-size: 14px;
@@ -276,34 +276,34 @@
 .user-menu-dropdown button:hover {
   border-color: rgba(167, 139, 250, 0.34);
   background-color: rgba(139, 92, 246, 0.16);
-  color: #ffffff;
+  color: var(--theme-text-primary, #ffffff);
 }
 
 .user-menu-dropdown .user-menu-profile-button {
   border-color: rgba(96, 165, 250, 0.24);
   background:
     linear-gradient(135deg, rgba(124, 58, 237, 0.18), rgba(37, 99, 235, 0.16)),
-    rgba(15, 23, 42, 0.3);
-  color: #dbeafe;
+    rgb(var(--inset-rgb, 15 23 42) / 0.3);
+  color: var(--text-blue, #dbeafe);
 }
 
 .user-menu-dropdown .user-menu-profile-button:hover {
   border-color: rgba(96, 165, 250, 0.45);
   background:
     linear-gradient(135deg, rgba(124, 58, 237, 0.28), rgba(37, 99, 235, 0.26)),
-    rgba(15, 23, 42, 0.48);
+    rgb(var(--inset-rgb, 15 23 42) / 0.48);
 }
 
 .user-menu-dropdown button:last-child {
   border-color: rgba(248, 113, 113, 0.3);
   background-color: rgba(127, 29, 29, 0.18);
-  color: #fecaca;
+  color: var(--text-red, #fecaca);
 }
 
 .user-menu-dropdown button:last-child:hover {
   border-color: rgba(248, 113, 113, 0.5);
   background-color: rgba(127, 29, 29, 0.3);
-  color: #ffffff;
+  color: var(--theme-text-primary, #ffffff);
 }
 
 .sidebar-open-button,
@@ -390,7 +390,7 @@
     visibility: visible;
     pointer-events: auto;
     transform: translateX(0);
-    box-shadow: 12px 0 32px rgba(0, 0, 0, 0.3);
+    box-shadow: 12px 0 32px rgb(var(--shadow-rgb, 0 0 0) / 0.3);
   }
 
   .sidebar-header {

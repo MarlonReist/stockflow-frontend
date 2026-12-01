@@ -105,7 +105,7 @@
   padding: 10px 12px;
   border: 1px solid rgba(245, 158, 11, 0.28);
   border-radius: var(--radius-lg);
-  color: #fcd34d;
+  color: var(--text-amber, #fcd34d);
   background: rgba(245, 158, 11, 0.08);
   font-size: 13px;
 }
@@ -137,7 +137,7 @@
   justify-content: center;
   border: 1px solid var(--border-purple-soft);
   border-radius: 12px;
-  background-color: rgba(255, 255, 255, 0.03);
+  background-color: rgb(var(--neutral-tint-rgb, 255 255 255) / 0.03);
   color: var(--text-secondary);
   cursor: pointer;
   transition:
@@ -150,9 +150,9 @@
 
 .back-button:hover {
   color: var(--text-primary);
-  background-color: rgba(255, 255, 255, 0.07);
+  background-color: rgb(var(--neutral-tint-rgb, 255 255 255) / 0.07);
   border-color: rgba(167, 139, 250, 0.45);
-  box-shadow: 0 8px 18px rgba(0, 0, 0, 0.16);
+  box-shadow: 0 8px 18px rgb(var(--shadow-rgb, 0 0 0) / 0.16);
   transform: translateY(-1px);
 }
 
@@ -176,7 +176,7 @@
   background-color: var(--bg-card);
   border: 1px solid var(--border-purple-subtle);
   border-radius: var(--radius-xl);
-  box-shadow: 0 10px 15px rgba(0, 0, 0, 0.16);
+  box-shadow: 0 10px 15px rgb(var(--shadow-rgb, 0 0 0) / 0.16);
 }
 
 .entrada-itens-actions button {
@@ -212,25 +212,25 @@
 }
 
 .entrada-itens-actions .edit-item-button {
-  color: #dbeafe;
+  color: var(--text-blue, #dbeafe);
   border-color: rgba(59, 130, 246, 0.35);
   background-color: rgba(37, 99, 235, 0.12);
 }
 
 .entrada-itens-actions .edit-item-button:hover {
-  color: #eff6ff;
+  color: var(--text-blue, #eff6ff);
   border-color: rgba(96, 165, 250, 0.55);
   background-color: rgba(37, 99, 235, 0.2);
 }
 
 .entrada-itens-actions .delete-item-button {
-  color: #fecaca;
+  color: var(--text-red, #fecaca);
   border-color: rgba(239, 68, 68, 0.35);
   background-color: rgba(239, 68, 68, 0.12);
 }
 
 .entrada-itens-actions .delete-item-button:hover {
-  color: #fee2e2;
+  color: var(--text-red, #fee2e2);
   border-color: rgba(248, 113, 113, 0.55);
   background-color: rgba(239, 68, 68, 0.2);
 }
@@ -244,8 +244,8 @@
   gap: 6px;
   border: 1px solid var(--border-purple-subtle);
   border-radius: var(--radius-lg);
-  background-color: rgba(255, 255, 255, 0.04);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.03);
+  background-color: rgb(var(--neutral-tint-rgb, 255 255 255) / 0.04);
+  box-shadow: inset 0 1px 0 rgb(var(--neutral-tint-rgb, 255 255 255) / 0.03);
 }
 
 .entrada-itens-actions .pagination-controls button {
@@ -267,7 +267,7 @@
 .entrada-itens-actions .pagination-controls button:hover {
   color: var(--text-primary);
   border-color: rgba(167, 139, 250, 0.35);
-  background-color: rgba(255, 255, 255, 0.06);
+  background-color: rgb(var(--neutral-tint-rgb, 255 255 255) / 0.06);
   transform: none;
 }
 
@@ -275,7 +275,7 @@
 .produto-box .pagination-controls button:disabled {
   cursor: not-allowed;
   opacity: 0.42;
-  color: rgba(148, 163, 184, 0.7);
+  color: var(--theme-text-muted, rgba(148, 163, 184, 0.7));
   border-color: transparent;
   background-color: transparent;
   box-shadow: none;
@@ -284,7 +284,7 @@
 
 .entrada-itens-actions .pagination-controls button:disabled:hover,
 .produto-box .pagination-controls button:disabled:hover {
-  color: rgba(148, 163, 184, 0.7);
+  color: var(--theme-text-muted, rgba(148, 163, 184, 0.7));
   border-color: transparent;
   background-color: transparent;
   transform: none;
@@ -299,7 +299,7 @@
 .total-itens {
   margin-left: 6px;
   padding-left: 12px;
-  border-left: 1px solid rgba(148, 163, 184, 0.18);
+  border-left: 1px solid rgb(var(--neutral-line-rgb, 148 163 184) / 0.18);
   color: var(--text-primary);
   font-size: 13px;
   font-weight: 600;
@@ -310,7 +310,7 @@
   background-color: var(--bg-card);
   border: 1px solid var(--border-purple-subtle);
   border-radius: var(--radius-xl);
-  box-shadow: 0 10px 15px rgba(0, 0, 0, 0.2);
+  box-shadow: 0 10px 15px rgb(var(--shadow-rgb, 0 0 0) / 0.2);
   overflow: hidden;
 }
 
@@ -330,7 +330,7 @@
 .entrada-itens-table td {
   padding: 18px 20px;
   text-align: left;
-  border-bottom: 1px solid rgba(148, 163, 184, 0.08);
+  border-bottom: 1px solid rgb(var(--neutral-line-rgb, 148 163 184) / 0.08);
   color: var(--text-secondary);
   font-size: 14px;
   vertical-align: middle;
@@ -361,7 +361,7 @@
 }
 
 .entrada-itens-table thead tr {
-  background-color: rgba(255, 255, 255, 0.015);
+  background-color: rgb(var(--neutral-tint-rgb, 255 255 255) / 0.015);
 }
 
 .entrada-itens-table tbody tr {
@@ -370,7 +370,7 @@
 }
 
 .entrada-itens-table tbody tr:hover {
-  background-color: rgba(255, 255, 255, 0.03);
+  background-color: rgb(var(--neutral-tint-rgb, 255 255 255) / 0.03);
 }
 
 .entrada-itens-table tbody tr.selected-row {
@@ -386,7 +386,7 @@
 }
 
 .entrada-itens-table tbody tr.selected-row td {
-  color: #f5f3ff;
+  color: var(--theme-text-primary, #f5f3ff);
   font-weight: 600;
 }
 
@@ -434,7 +434,7 @@
   align-items: center;
   justify-content: center;
   padding: 24px;
-  background-color: rgba(3, 7, 18, 0.62);
+  background-color: rgb(var(--scrim-rgb, 3 7 18) / 0.62);
   backdrop-filter: blur(7px);
 }
 
@@ -446,7 +446,7 @@
   align-items: center;
   justify-content: center;
   padding: 24px;
-  background-color: rgba(2, 6, 23, 0.78);
+  background-color: rgb(var(--scrim-rgb, 2 6 23) / 0.78);
   backdrop-filter: blur(8px);
 }
 
@@ -459,7 +459,7 @@
   background-color: var(--bg-card);
   border: 1px solid var(--border-purple-subtle);
   border-radius: var(--radius-xl);
-  box-shadow: 0 30px 90px rgba(0, 0, 0, 0.5);
+  box-shadow: 0 30px 90px rgb(var(--shadow-rgb, 0 0 0) / 0.5);
 }
 
 .produto-header {
@@ -468,7 +468,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  border-bottom: 1px solid rgba(148, 163, 184, 0.1);
+  border-bottom: 1px solid rgb(var(--neutral-line-rgb, 148 163 184) / 0.1);
 }
 
 .produto-header h1 {
@@ -483,7 +483,7 @@
   display: flex;
   align-items: center;
   gap: 14px;
-  border-bottom: 1px solid rgba(148, 163, 184, 0.08);
+  border-bottom: 1px solid rgb(var(--neutral-line-rgb, 148 163 184) / 0.08);
 }
 
 .produto-actions input {
@@ -525,7 +525,7 @@
 .produto-table td {
   padding: 16px 18px;
   text-align: left;
-  border-bottom: 1px solid rgba(148, 163, 184, 0.08);
+  border-bottom: 1px solid rgb(var(--neutral-line-rgb, 148 163 184) / 0.08);
   color: var(--text-secondary);
   font-size: 14px;
   vertical-align: middle;
@@ -536,7 +536,7 @@
   color: var(--text-primary);
   font-size: 13px;
   font-weight: 700;
-  background-color: rgba(255, 255, 255, 0.015);
+  background-color: rgb(var(--neutral-tint-rgb, 255 255 255) / 0.015);
 }
 
 .produto-table th[onClick] {
@@ -550,7 +550,7 @@
 }
 
 .produto-table tbody tr:hover {
-  background-color: rgba(255, 255, 255, 0.03);
+  background-color: rgb(var(--neutral-tint-rgb, 255 255 255) / 0.03);
 }
 
 .produto-table tbody tr.selected-row {
@@ -566,7 +566,7 @@
 }
 
 .produto-table tbody tr.selected-row td {
-  color: #f5f3ff;
+  color: var(--theme-text-primary, #f5f3ff);
   font-weight: 600;
 }
 
@@ -598,7 +598,7 @@
   padding: 18px 24px;
   display: flex;
   justify-content: flex-start;
-  border-top: 1px solid rgba(148, 163, 184, 0.08);
+  border-top: 1px solid rgb(var(--neutral-line-rgb, 148 163 184) / 0.08);
 }
 
 .produto-footer button {
@@ -607,7 +607,7 @@
   padding: 0 24px;
   border: 1px solid rgba(34, 197, 94, 0.38);
   border-radius: var(--radius-lg);
-  background-color: #16a34a;
+  background-color: var(--solid-green, #16a34a);
   color: #ffffff;
   font-family: inherit;
   font-size: 14px;
@@ -656,7 +656,7 @@
 .produto-box .pagination-controls button:hover:not(:disabled) {
   color: var(--text-primary);
   border-color: rgba(167, 139, 250, 0.35);
-  background-color: rgba(255, 255, 255, 0.06);
+  background-color: rgb(var(--neutral-tint-rgb, 255 255 255) / 0.06);
   transform: none;
 }
 
@@ -673,7 +673,7 @@
   background-color: var(--bg-card);
   border: 1px solid var(--border-purple-subtle);
   border-radius: var(--radius-xl);
-  box-shadow: 0 28px 80px rgba(0, 0, 0, 0.42);
+  box-shadow: 0 28px 80px rgb(var(--shadow-rgb, 0 0 0) / 0.42);
 }
 
 .modal-header {
@@ -682,7 +682,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  border-bottom: 1px solid rgba(148, 163, 184, 0.1);
+  border-bottom: 1px solid rgb(var(--neutral-line-rgb, 148 163 184) / 0.1);
 }
 
 .modal-header h1 {
@@ -701,7 +701,7 @@
   justify-content: center;
   border: 1px solid var(--border-purple-soft);
   border-radius: 10px;
-  background-color: rgba(255, 255, 255, 0.03);
+  background-color: rgb(var(--neutral-tint-rgb, 255 255 255) / 0.03);
   color: var(--text-secondary);
   font-size: 16px;
   font-weight: 700;
@@ -714,7 +714,7 @@
 }
 
 .close-modal-btn:hover {
-  background-color: rgba(255, 255, 255, 0.07);
+  background-color: rgb(var(--neutral-tint-rgb, 255 255 255) / 0.07);
   border-color: rgba(167, 139, 250, 0.45);
   color: var(--text-primary);
   transform: translateY(-1px);
@@ -725,7 +725,7 @@
   display: flex;
   align-items: center;
   gap: 12px;
-  border-bottom: 1px solid rgba(148, 163, 184, 0.08);
+  border-bottom: 1px solid rgb(var(--neutral-line-rgb, 148 163 184) / 0.08);
 }
 
 .modal-actions button {
@@ -768,14 +768,14 @@
 
 .cancel-modal-btn:hover:not(:disabled) {
   color: var(--text-primary);
-  border-color: rgba(255, 255, 255, 0.24);
-  background-color: rgba(255, 255, 255, 0.05);
+  border-color: rgb(var(--neutral-tint-rgb, 255 255 255) / 0.24);
+  background-color: rgb(var(--neutral-tint-rgb, 255 255 255) / 0.05);
 }
 
 .save-modal-btn {
   color: #ffffff;
   border-color: rgba(34, 197, 94, 0.38);
-  background-color: #16a34a;
+  background-color: var(--solid-green, #16a34a);
   box-shadow: 0 8px 18px rgba(22, 163, 74, 0.22);
 }
 
@@ -835,9 +835,9 @@
 }
 
 .modal-form .form-group input[readonly] {
-  background-color: rgba(255, 255, 255, 0.015);
-  color: #aeb8c7;
-  border-color: rgba(148, 163, 184, 0.22);
+  background-color: rgb(var(--neutral-tint-rgb, 255 255 255) / 0.015);
+  color: var(--theme-text-secondary, #aeb8c7);
+  border-color: rgb(var(--neutral-line-rgb, 148 163 184) / 0.22);
   cursor: not-allowed;
 }
 
@@ -872,7 +872,7 @@
 
 .lookup-field-clickable:hover {
   border-color: rgba(167, 139, 250, 0.56);
-  background-color: rgba(255, 255, 255, 0.025);
+  background-color: rgb(var(--neutral-tint-rgb, 255 255 255) / 0.025);
   box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.12);
 }
 
@@ -881,7 +881,7 @@
 }
 
 .lookup-field-clickable:hover input[readonly] {
-  color: #dbeafe;
+  color: var(--text-blue, #dbeafe);
 }
 
 .lookup-field-clickable:hover button:not(:disabled) {
@@ -910,9 +910,9 @@
 .lookup-field input:first-of-type {
   padding-left: 14px;
   padding-right: 12px;
-  border-right: 1px solid rgba(148, 163, 184, 0.22);
-  background-color: rgba(0, 0, 0, 0.16);
-  color: #eef2ff;
+  border-right: 1px solid rgb(var(--neutral-line-rgb, 148 163 184) / 0.22);
+  background-color: rgb(var(--neutral-tint-rgb, 0 0 0) / 0.16);
+  color: var(--theme-text-primary, #eef2ff);
   font-weight: 700;
 }
 
@@ -922,8 +922,8 @@
 }
 
 .lookup-field input:nth-of-type(2) {
-  background-color: rgba(255, 255, 255, 0.018);
-  color: #b8c1cf;
+  background-color: rgb(var(--neutral-tint-rgb, 255 255 255) / 0.018);
+  color: var(--theme-text-secondary, #b8c1cf);
   cursor: not-allowed;
 }
 
@@ -932,8 +932,8 @@
   min-width: 52px;
   height: 100%;
   border: none;
-  border-left: 1px solid rgba(148, 163, 184, 0.18);
-  background-color: rgba(255, 255, 255, 0.03);
+  border-left: 1px solid rgb(var(--neutral-line-rgb, 148 163 184) / 0.18);
+  background-color: rgb(var(--neutral-tint-rgb, 255 255 255) / 0.03);
   color: var(--text-secondary);
   font-size: 13px;
   font-weight: 700;
@@ -944,7 +944,7 @@
 }
 
 .lookup-field button:hover {
-  background-color: rgba(255, 255, 255, 0.08);
+  background-color: rgb(var(--neutral-tint-rgb, 255 255 255) / 0.08);
   color: var(--text-primary);
 }
 
@@ -955,13 +955,13 @@
 }
 
 .lookup-field input[readonly] {
-  background-color: rgba(255, 255, 255, 0.015);
+  background-color: rgb(var(--neutral-tint-rgb, 255 255 255) / 0.015);
 }
 
 .lookup-field input:first-of-type[readonly] + input[readonly] {
-  background-color: rgba(255, 255, 255, 0.012);
-  color: #96a1b2;
-  border-left: 1px solid rgba(148, 163, 184, 0.08);
+  background-color: rgb(var(--neutral-tint-rgb, 255 255 255) / 0.012);
+  color: var(--theme-text-secondary, #96a1b2);
+  border-left: 1px solid rgb(var(--neutral-line-rgb, 148 163 184) / 0.08);
 }
 
 .lookup-field.lookup-field-clickable input[readonly],
@@ -971,7 +971,7 @@
 
 .lookup-field.lookup-field-clickable:hover input[readonly],
 .lookup-field.lookup-field-clickable:hover input:nth-of-type(2) {
-  color: #dbeafe;
+  color: var(--text-blue, #dbeafe);
 }
 
 .lookup-field button:disabled {
@@ -1005,9 +1005,9 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  border-right: 1px solid rgba(148, 163, 184, 0.22);
-  background-color: rgba(0, 0, 0, 0.16);
-  color: #eef2ff;
+  border-right: 1px solid rgb(var(--neutral-line-rgb, 148 163 184) / 0.22);
+  background-color: rgb(var(--neutral-tint-rgb, 0 0 0) / 0.16);
+  color: var(--theme-text-primary, #eef2ff);
   font-size: 13px;
   font-weight: 700;
   white-space: nowrap;
@@ -1028,12 +1028,12 @@
 }
 
 .currency-field input[readonly] {
-  background-color: rgba(255, 255, 255, 0.015);
+  background-color: rgb(var(--neutral-tint-rgb, 255 255 255) / 0.015);
 }
 
 .currency-field:has(input[readonly]) .currency-prefix {
-  color: #aeb8c7;
-  background-color: rgba(255, 255, 255, 0.012);
+  color: var(--theme-text-secondary, #aeb8c7);
+  background-color: rgb(var(--neutral-tint-rgb, 255 255 255) / 0.012);
 }
 
 .toast-container {
@@ -1059,7 +1059,7 @@
   border-radius: 16px;
   background: var(--bg-card);
   color: var(--text-primary);
-  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.35);
+  box-shadow: 0 18px 40px rgb(var(--shadow-rgb, 0 0 0) / 0.35);
   font-size: 14px;
   font-weight: 600;
   white-space: pre-line;

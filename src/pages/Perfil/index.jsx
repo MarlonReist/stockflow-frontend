@@ -5,6 +5,7 @@ import {
   alterarMinhaSenha,
   buscarMeuPerfil,
 } from "../../services/perfilService";
+import SeletorTema from "./SeletorTema";
 import "./Perfil.css";
 
 const Perfil = () => {
@@ -174,7 +175,7 @@ const Perfil = () => {
       <div className="perfil-header">
         <div>
           <h1>Meu Perfil</h1>
-          <p>Gerencie seus dados de acesso ao StockFlow.</p>
+          <p>Gerencie seu acesso e a aparência do StockFlow.</p>
         </div>
       </div>
 
@@ -183,6 +184,8 @@ const Perfil = () => {
       {erro && <p className="perfil-message perfil-message-error">{erro}</p>}
 
       <div className="perfil-content">
+        <SeletorTema />
+
         {perfil && (
           <div className="perfil-card perfil-info-card">
             <div className="perfil-card-header">

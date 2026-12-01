@@ -29,7 +29,7 @@
   border: 1px solid var(--border-purple-subtle);
   border-radius: 16px;
   background-color: var(--bg-card);
-  box-shadow: 0 10px 15px rgba(0, 0, 0, 0.2);
+  box-shadow: 0 10px 15px rgb(var(--shadow-rgb, 0 0 0) / 0.2);
 }
 
 .tipo-os-form {
@@ -45,7 +45,7 @@
 }
 
 .tipo-os-form .form-group label {
-  color: #d1d5db;
+  color: var(--theme-text-secondary, #d1d5db);
   font-size: 14px;
   font-weight: 600;
 }
@@ -108,7 +108,7 @@
 .tipo-os-form .form-actions button[type="button"] {
   border: 1px solid var(--border-purple-soft);
   background: transparent;
-  color: #d1d5db;
+  color: var(--theme-text-secondary, #d1d5db);
 }
 
 @media (max-width: 768px) {

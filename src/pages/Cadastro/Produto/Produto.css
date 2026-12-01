@@ -32,7 +32,7 @@
   border-radius: 16px;
   max-width: 896px;
   border: 1px solid var(--border-purple-subtle);
-  box-shadow: 0 10px 15px rgba(0, 0, 0, 0.2);
+  box-shadow: 0 10px 15px rgb(var(--shadow-rgb, 0 0 0) / 0.2);
 }
 
 .produto-page .produto-form {
@@ -48,7 +48,7 @@
 }
 
 .produto-page .form-group label {
-  color: #d1d5db;
+  color: var(--theme-text-secondary, #d1d5db);
   font-size: 14px;
   font-weight: 600;
 }
@@ -77,7 +77,7 @@
   background-color: var(--bg-input);
   border: 1px solid var(--border-purple-soft);
   border-radius: 12px;
-  color: #e5e7eb;
+  color: var(--theme-text-primary, #e5e7eb);
   box-sizing: border-box;
   cursor: pointer;
   appearance: none;
@@ -102,7 +102,7 @@
 
 .produto-form select:hover {
   border-color: rgba(167, 139, 250, 0.45);
-  background-color: rgba(255, 255, 255, 0.02);
+  background-color: rgb(var(--neutral-tint-rgb, 255 255 255) / 0.02);
 }
 
 .produto-form select option {
@@ -187,12 +187,12 @@
 
 .produto-page .form-actions button[type="button"] {
   border: 1px solid var(--border-purple-soft);
-  color: #d1d5db;
+  color: var(--theme-text-secondary, #d1d5db);
   background: transparent;
 }
 
 .produto-page .form-actions button[type="button"]:hover {
-  background: rgba(255, 255, 255, 0.05);
+  background: rgb(var(--neutral-tint-rgb, 255 255 255) / 0.05);
   border: 1px solid rgba(88, 28, 135, 0.5);
 }
 
@@ -215,7 +215,7 @@
   background: var(--bg-card);
   border: 1px solid transparent;
   color: var(--text-primary);
-  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.35);
+  box-shadow: 0 18px 40px rgb(var(--shadow-rgb, 0 0 0) / 0.35);
   font-size: 14px;
   font-weight: 600;
   white-space: pre-line;

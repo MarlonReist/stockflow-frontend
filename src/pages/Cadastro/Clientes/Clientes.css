@@ -24,7 +24,7 @@
   border-radius: 16px;
   max-width: 896px;
   border: 1px solid var(--border-purple-subtle);
-  box-shadow: 0 10px 15px rgba(0, 0, 0, 0.2);
+  box-shadow: 0 10px 15px rgb(var(--shadow-rgb, 0 0 0) / 0.2);
 }
 
 .clientes-form {
@@ -40,7 +40,7 @@
 }
 
 .form-group label {
-  color: #d1d5db;
+  color: var(--theme-text-secondary, #d1d5db);
   font-size: 14px;
   font-weight: 600;
 }
@@ -147,12 +147,12 @@
 
 .form-actions button[type="button"] {
   border: 1px solid var(--border-purple-soft);
-  color: #d1d5db;
+  color: var(--theme-text-secondary, #d1d5db);
   background: transparent;
 }
 
 .form-actions button[type="button"]:hover {
-  background: rgba(255, 255, 255, 0.05);
+  background: rgb(var(--neutral-tint-rgb, 255 255 255) / 0.05);
   border: 1px solid rgba(88, 28, 135, 0.5);
 }
 
@@ -175,7 +175,7 @@
   background: var(--bg-card);
   border: 1px solid transparent;
   color: var(--text-primary);
-  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.35);
+  box-shadow: 0 18px 40px rgb(var(--shadow-rgb, 0 0 0) / 0.35);
   font-size: 14px;
   font-weight: 600;
   white-space: pre-line;

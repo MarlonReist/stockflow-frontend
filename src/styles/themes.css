@@ -1,0 +1,118 @@
+/* Use the original color fallbacks for Padrão and printed reports. */
+@media screen {
+  html {
+    background-color: var(--background, #12172f);
+  }
+
+  :root[data-theme="claro"],
+  :root[data-theme="escuro"] {
+    --theme-text-primary: var(--foreground);
+    --theme-text-secondary: var(--muted-foreground);
+    --theme-text-muted: var(--placeholder);
+    --accent-purple: var(--text-violet);
+    --accent-purple-light: var(--text-violet);
+    --action-gradient: linear-gradient(135deg, var(--primary), var(--accent));
+    --chart-separator: var(--card);
+    --bg-primary: var(--background);
+    --calendar-icon-filter: none;
+    color-scheme: var(--control-scheme);
+  }
+
+  :root[data-theme="claro"] {
+    --control-scheme: light;
+    --background: #f5f7fb;
+    --foreground: #19243a;
+    --card: #ffffff;
+    --input-background: #f8faff;
+    --muted-foreground: #46556d;
+    --placeholder: #53627a;
+    --border: #dbe2ef;
+    --input-border: #8a97ad;
+    --sidebar: #ffffff;
+    --sidebar-foreground: #34435a;
+    --sidebar-accent: #eeeafa;
+    --page-background: linear-gradient(125deg, #f8faff, var(--background));
+
+    --primary: #6942c8;
+    --primary-hover: #5833b1;
+    --accent: #1b56bb;
+    --accent-hover: #174899;
+    --text-violet: #5b34b0;
+    --text-blue: #194b9f;
+    --text-green: #146044;
+    --text-red: #9e2235;
+    --text-amber: #79500a;
+    --text-orange: #873c13;
+    --text-teal: #12615b;
+    --solid-green: #15704e;
+    --solid-blue: #0e619a;
+
+    --neutral-tint-rgb: 59 84 131;
+    --neutral-line-rgb: 91 113 151;
+    --inset-rgb: 233 239 249;
+    --raised-rgb: 252 253 255;
+    --raised-surface: #ffffff;
+    --shadow-rgb: 93 108 141;
+    --scrim-rgb: 43 55 79;
+
+    --chart-grid: #dbe2ef;
+    --chart-violet: #6942c8;
+    --chart-blue: #2362bd;
+    --chart-orange: #a44910;
+    --chart-green: #147955;
+  }
+
+  :root[data-theme="escuro"] {
+    --control-scheme: dark;
+    --background: #111722;
+    --foreground: #edf2fa;
+    --card: #1d2634;
+    --input-background: #141d2b;
+    --muted-foreground: #b7c4d6;
+    --placeholder: #9cabc2;
+    --border: #344155;
+    --input-border: #62748f;
+    --sidebar: #151d2a;
+    --sidebar-foreground: #dce5f2;
+    --sidebar-accent: #273448;
+    --page-background: linear-gradient(125deg, var(--background), #172130);
+
+    --primary: #6844cd;
+    --primary-hover: #5937b8;
+    --accent: #245ac5;
+    --accent-hover: #1c4ead;
+    --text-violet: #d1bfff;
+    --text-blue: #a5cbff;
+    --text-green: #8ee6b7;
+    --text-red: #ffb2ba;
+    --text-amber: #f7d180;
+    --text-orange: #ffc192;
+    --text-teal: #91e4db;
+    --solid-green: #15704e;
+    --solid-blue: #0e619a;
+
+    --neutral-tint-rgb: 163 183 218;
+    --neutral-line-rgb: 146 166 197;
+    --inset-rgb: 15 22 34;
+    --raised-rgb: 38 49 66;
+    --raised-surface: #263142;
+    --shadow-rgb: 0 0 0;
+    --scrim-rgb: 9 13 22;
+
+    --chart-grid: #38455a;
+    --chart-violet: #a88bfa;
+    --chart-blue: #80b5fa;
+    --chart-orange: #f6a566;
+    --chart-green: #68dca5;
+  }
+
+  :root:is([data-theme="claro"], [data-theme="escuro"]) :focus-visible {
+    outline: 2px solid var(--text-violet);
+    outline-offset: 2px;
+  }
+
+  :root:is([data-theme="claro"], [data-theme="escuro"]) select option {
+    background-color: var(--input-background);
+    color: var(--foreground);
+  }
+}

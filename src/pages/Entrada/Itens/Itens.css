@@ -35,7 +35,7 @@
   background-color: var(--bg-card);
   border: 1px solid var(--border-purple-subtle);
   border-radius: var(--radius-xl);
-  box-shadow: 0 10px 15px rgba(0, 0, 0, 0.16);
+  box-shadow: 0 10px 15px rgb(var(--shadow-rgb, 0 0 0) / 0.16);
 }
 
 .gerenciamento-itens-actions input {
@@ -70,12 +70,12 @@
 .gerenciamento-itens-actions input[type="date"] {
   flex: 0 0 180px;
   min-width: 180px;
-  color-scheme: dark;
+  color-scheme: var(--control-scheme, dark);
 }
 
 .gerenciamento-itens-actions input[type="date"]::-webkit-calendar-picker-indicator {
   cursor: pointer;
-  filter: invert(0.9) sepia(0.2) saturate(1.4) hue-rotate(215deg);
+  filter: var(--calendar-icon-filter, invert(0.9) sepia(0.2) saturate(1.4) hue-rotate(215deg));
   opacity: 0.9;
 }
 
@@ -89,8 +89,8 @@
   justify-content: center;
   border: 1px solid var(--border-purple-soft);
   border-radius: 10px;
-  background-color: rgba(255, 255, 255, 0.03);
-  color: #d1d5db;
+  background-color: rgb(var(--neutral-tint-rgb, 255 255 255) / 0.03);
+  color: var(--theme-text-secondary, #d1d5db);
   box-shadow: none;
   font-size: 18px;
   line-height: 1;
@@ -104,9 +104,9 @@
 }
 
 .gerenciamento-itens-actions .clear-date-button:hover {
-  background-color: rgba(255, 255, 255, 0.08);
+  background-color: rgb(var(--neutral-tint-rgb, 255 255 255) / 0.08);
   border-color: rgba(167, 139, 250, 0.45);
-  color: #ffffff;
+  color: var(--theme-text-primary, #ffffff);
   transform: translateY(-1px);
 }
 
@@ -143,7 +143,7 @@
   background-color: var(--bg-card);
   border: 1px solid var(--border-purple-subtle);
   border-radius: var(--radius-xl);
-  box-shadow: 0 10px 15px rgba(0, 0, 0, 0.2);
+  box-shadow: 0 10px 15px rgb(var(--shadow-rgb, 0 0 0) / 0.2);
 }
 
 .gerenciamento-itens-table {
@@ -157,7 +157,7 @@
 .gerenciamento-itens-table td {
   padding: 18px 20px;
   text-align: left;
-  border-bottom: 1px solid rgba(148, 163, 184, 0.08);
+  border-bottom: 1px solid rgb(var(--neutral-line-rgb, 148 163 184) / 0.08);
   color: var(--text-secondary);
   font-size: 14px;
   vertical-align: middle;
@@ -233,7 +233,7 @@
 }
 
 .gerenciamento-itens-table td:nth-child(1) {
-  color: #c084fc;
+  color: var(--text-violet, #c084fc);
   font-weight: 700;
 }
 
@@ -243,7 +243,7 @@
 }
 
 .entrada-total-value {
-  color: #bfdbfe;
+  color: var(--text-blue, #bfdbfe);
   font-weight: 800;
   white-space: nowrap;
 }
@@ -263,19 +263,19 @@
 }
 
 .entrada-status-open {
-  color: #facc15;
+  color: var(--text-amber, #facc15);
   background-color: rgba(250, 204, 21, 0.12);
   border-color: rgba(250, 204, 21, 0.28);
 }
 
 .entrada-status-finished {
-  color: #4ade80;
+  color: var(--text-green, #4ade80);
   background-color: rgba(74, 222, 128, 0.12);
   border-color: rgba(74, 222, 128, 0.28);
 }
 
 .entrada-status-canceled {
-  color: #fca5a5;
+  color: var(--text-red, #fca5a5);
   background-color: rgba(239, 68, 68, 0.12);
   border-color: rgba(239, 68, 68, 0.3);
 }
@@ -289,7 +289,7 @@
 }
 
 .gerenciamento-itens-table tbody tr:hover {
-  background-color: rgba(255, 255, 255, 0.03);
+  background-color: rgb(var(--neutral-tint-rgb, 255 255 255) / 0.03);
 }
 
 .gerenciamento-itens-table td:last-child {
@@ -315,7 +315,7 @@
   justify-content: center;
   border: 1px solid var(--border-purple-soft);
   border-radius: 10px;
-  background: rgba(255, 255, 255, 0.03);
+  background: rgb(var(--neutral-tint-rgb, 255 255 255) / 0.03);
   color: var(--text-secondary);
   box-shadow: none;
   font-size: 16px;
@@ -391,70 +391,70 @@
 
 .gerenciamento-itens-table .edit-button {
   border-color: rgba(37, 99, 235, 0.35);
-  color: #93c5fd;
+  color: var(--text-blue, #93c5fd);
 }
 
 .gerenciamento-itens-table .edit-button:hover {
   background-color: rgba(37, 99, 235, 0.16);
-  color: #bfdbfe;
+  color: var(--text-blue, #bfdbfe);
 }
 
 .gerenciamento-itens-table .delete-button {
   border-color: rgba(239, 68, 68, 0.35);
-  color: #fca5a5;
+  color: var(--text-red, #fca5a5);
 }
 
 .gerenciamento-itens-table .delete-button:hover {
   background-color: rgba(239, 68, 68, 0.14);
-  color: #fecaca;
+  color: var(--text-red, #fecaca);
 }
 
 .gerenciamento-itens-table .finish-button {
   border-color: rgba(34, 197, 94, 0.4);
-  color: #22c55e;
+  color: var(--text-green, #22c55e);
   background-color: rgba(34, 197, 94, 0.08);
 }
 
 .gerenciamento-itens-table .finish-button:hover {
   background-color: rgba(34, 197, 94, 0.18);
   border-color: rgba(74, 222, 128, 0.7);
-  color: #bbf7d0;
+  color: var(--text-green, #bbf7d0);
 }
 
 .gerenciamento-itens-table .finish-cancel {
   border-color: rgba(249, 115, 22, 0.4);
-  color: #f59e0b;
+  color: var(--text-amber, #f59e0b);
   background-color: rgba(249, 115, 22, 0.08);
 }
 
 .gerenciamento-itens-table .finish-cancel:hover {
   background-color: rgba(249, 115, 22, 0.18);
   border-color: rgba(251, 146, 60, 0.72);
-  color: #fde68a;
+  color: var(--text-amber, #fde68a);
 }
 
 .gerenciamento-itens-table .power-button-deactivate {
   border-color: rgba(239, 68, 68, 0.55);
-  color: #f87171;
+  color: var(--text-red, #f87171);
   background-color: rgba(239, 68, 68, 0.1);
 }
 
 .gerenciamento-itens-table .power-button-deactivate:hover {
   background-color: rgba(239, 68, 68, 0.2);
   border-color: rgba(248, 113, 113, 0.75);
-  color: #fee2e2;
+  color: var(--text-red, #fee2e2);
 }
 
 .gerenciamento-itens-table .power-button-activate {
   border-color: rgba(234, 179, 8, 0.55);
-  color: #facc15;
+  color: var(--text-amber, #facc15);
   background-color: rgba(234, 179, 8, 0.1);
 }
 
 .gerenciamento-itens-table .power-button-activate:hover {
   background-color: rgba(234, 179, 8, 0.2);
   border-color: rgba(250, 204, 21, 0.8);
-  color: #fef08a;
+  color: var(--text-amber, #fef08a);
 }
 
 .toast-container {
@@ -476,7 +476,7 @@
   background: var(--bg-card);
   border: 1px solid transparent;
   color: var(--text-primary);
-  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.35);
+  box-shadow: 0 18px 40px rgb(var(--shadow-rgb, 0 0 0) / 0.35);
   font-size: 14px;
   font-weight: 600;
   white-space: pre-line;
@@ -518,7 +518,7 @@
   align-items: center;
   justify-content: center;
   padding: 24px;
-  background-color: rgba(3, 7, 18, 0.68);
+  background-color: rgb(var(--scrim-rgb, 3 7 18) / 0.68);
   backdrop-filter: blur(6px);
 }
 
@@ -528,7 +528,7 @@
   background-color: var(--bg-card);
   border: 1px solid rgba(239, 68, 68, 0.32);
   border-radius: var(--radius-xl);
-  box-shadow: 0 24px 70px rgba(0, 0, 0, 0.46);
+  box-shadow: 0 24px 70px rgb(var(--shadow-rgb, 0 0 0) / 0.46);
 }
 
 .confirm-modal h2 {
@@ -579,9 +579,9 @@
 }
 
 .confirm-modal-actions .cancel-button:hover {
-  border-color: rgba(255, 255, 255, 0.22);
+  border-color: rgb(var(--neutral-tint-rgb, 255 255 255) / 0.22);
   color: var(--text-primary);
-  background-color: rgba(255, 255, 255, 0.05);
+  background-color: rgb(var(--neutral-tint-rgb, 255 255 255) / 0.05);
 }
 
 .confirm-modal-actions .danger-button {

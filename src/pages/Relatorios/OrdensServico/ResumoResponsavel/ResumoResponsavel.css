@@ -31,7 +31,7 @@
   border: 1px solid var(--border-purple-subtle);
   border-radius: var(--radius-xl);
   background: var(--bg-card);
-  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.16);
+  box-shadow: 0 14px 32px rgb(var(--shadow-rgb, 0 0 0) / 0.16);
 }
 
 .resumo-responsavel-campo {
@@ -58,7 +58,7 @@
   background: var(--bg-input);
   color: var(--text-primary);
   font: inherit;
-  color-scheme: dark;
+  color-scheme: var(--control-scheme, dark);
 }
 
 .resumo-responsavel-filtros button {
@@ -66,7 +66,7 @@
   padding: 0 20px;
   border: 1px solid rgba(96, 165, 250, 0.45);
   border-radius: 10px;
-  background: linear-gradient(135deg, #7c3aed, #2563eb);
+  background: var(--action-gradient, linear-gradient(135deg, #7c3aed, #2563eb));
   color: #fff;
   font: inherit;
   font-weight: 800;
@@ -86,7 +86,7 @@
 }
 
 .resumo-responsavel-erro {
-  color: #fecaca;
+  color: var(--text-red, #fecaca);
 }
 
 .resumo-responsavel-resultado {
@@ -95,7 +95,7 @@
   border: 1px solid var(--border-purple-subtle);
   border-radius: var(--radius-xl);
   background: var(--bg-card);
-  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.16);
+  box-shadow: 0 14px 32px rgb(var(--shadow-rgb, 0 0 0) / 0.16);
 }
 
 .resumo-responsavel-resultado-header {
@@ -104,7 +104,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  border-bottom: 1px solid rgba(148, 163, 184, 0.1);
+  border-bottom: 1px solid rgb(var(--neutral-line-rgb, 148 163 184) / 0.1);
 }
 
 .resumo-responsavel-resultado-header h2 {
@@ -149,20 +149,20 @@
 .resumo-responsavel-table th,
 .resumo-responsavel-table td {
   padding: 15px 20px;
-  border-bottom: 1px solid rgba(148, 163, 184, 0.08);
+  border-bottom: 1px solid rgb(var(--neutral-line-rgb, 148 163 184) / 0.08);
   color: var(--text-secondary);
   text-align: left;
 }
 
 .resumo-responsavel-table th {
   color: var(--text-primary);
-  background: rgba(255, 255, 255, 0.02);
+  background: rgb(var(--neutral-tint-rgb, 255 255 255) / 0.02);
   font-size: 13px;
 }
 
 .resumo-responsavel-table td:last-child {
   width: 180px;
-  color: #93c5fd;
+  color: var(--text-blue, #93c5fd);
   font-size: 18px;
   font-weight: 900;
   font-variant-numeric: tabular-nums;

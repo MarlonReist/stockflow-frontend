@@ -87,7 +87,7 @@
   background: var(--bg-card);
   border: 1px solid var(--border-purple-subtle);
   border-radius: var(--radius-xl);
-  box-shadow: 0 10px 15px rgba(0, 0, 0, 0.16);
+  box-shadow: 0 10px 15px rgb(var(--shadow-rgb, 0 0 0) / 0.16);
 }
 
 .produtos-estoque-baixo-toolbar {
@@ -154,7 +154,7 @@
 .produtos-estoque-baixo-table th,
 .produtos-estoque-baixo-table td {
   padding: 16px;
-  border-bottom: 1px solid rgba(148, 163, 184, 0.12);
+  border-bottom: 1px solid rgb(var(--neutral-line-rgb, 148 163 184) / 0.12);
   text-align: left;
   white-space: nowrap;
 }
@@ -183,12 +183,12 @@
   padding: 16px;
   border-radius: var(--radius-lg);
   color: var(--text-secondary);
-  background: rgba(148, 163, 184, 0.08);
+  background: rgb(var(--neutral-line-rgb, 148 163 184) / 0.08);
   font-size: 14px;
 }
 
 .estoque-baixo-message-error {
-  color: #fecaca;
+  color: var(--text-red, #fecaca);
   background: rgba(239, 68, 68, 0.1);
   border: 1px solid rgba(239, 68, 68, 0.28);
 }

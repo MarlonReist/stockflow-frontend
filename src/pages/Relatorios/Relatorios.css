@@ -36,7 +36,7 @@
   background-color: var(--bg-card);
   border: 1px solid var(--border-purple-subtle);
   border-radius: var(--radius-xl);
-  box-shadow: 0 10px 15px rgba(0, 0, 0, 0.16);
+  box-shadow: 0 10px 15px rgb(var(--shadow-rgb, 0 0 0) / 0.16);
 }
 
 .relatorios-actions input {
@@ -71,7 +71,7 @@
   border: 1px solid rgba(59, 130, 246, 0.35);
   border-radius: var(--radius-lg);
   background-color: rgba(37, 99, 235, 0.12);
-  color: #dbeafe;
+  color: var(--text-blue, #dbeafe);
   font-family: inherit;
   font-size: 14px;
   font-weight: 700;
@@ -86,7 +86,7 @@
 
 .relatorios-actions button:hover:not(:disabled) {
   transform: translateY(-1px);
-  color: #eff6ff;
+  color: var(--text-blue, #eff6ff);
   border-color: rgba(96, 165, 250, 0.55);
   background-color: rgba(37, 99, 235, 0.2);
 }
@@ -100,7 +100,7 @@
   background-color: var(--bg-card);
   border: 1px solid var(--border-purple-subtle);
   border-radius: var(--radius-xl);
-  box-shadow: 0 10px 15px rgba(0, 0, 0, 0.2);
+  box-shadow: 0 10px 15px rgb(var(--shadow-rgb, 0 0 0) / 0.2);
   overflow: hidden;
 }
 
@@ -114,7 +114,7 @@
 .relatorios-table td {
   padding: 16px 18px;
   text-align: left;
-  border-bottom: 1px solid rgba(148, 163, 184, 0.08);
+  border-bottom: 1px solid rgb(var(--neutral-line-rgb, 148 163 184) / 0.08);
   color: var(--text-secondary);
   font-size: 14px;
   vertical-align: middle;
@@ -124,7 +124,7 @@
   color: var(--text-primary);
   font-size: 13px;
   font-weight: 700;
-  background-color: rgba(255, 255, 255, 0.015);
+  background-color: rgb(var(--neutral-tint-rgb, 255 255 255) / 0.015);
 }
 
 .relatorios-table tbody tr {
@@ -133,7 +133,7 @@
 }
 
 .relatorios-table tbody tr:hover {
-  background-color: rgba(255, 255, 255, 0.03);
+  background-color: rgb(var(--neutral-tint-rgb, 255 255 255) / 0.03);
 }
 
 .relatorios-table tbody tr.selected-row {
@@ -145,7 +145,7 @@
 }
 
 .relatorios-table tbody tr.selected-row td {
-  color: #f5f3ff;
+  color: var(--theme-text-primary, #f5f3ff);
   font-weight: 600;
 }
 
