@@ -16,8 +16,9 @@ import {
   FiMenu,
   FiX,
 } from "react-icons/fi";
+import { AtalhoTema } from "../components/SeletorTema";
 
-const MainLayout = () => {
+const MainLayout = ({ tema, selecionarTema }) => {
   const [sidebarAberta, setSidebarAberta] = useState(false);
   const [cadastroAberto, setCadastroAberto] = useState(false);
   const [gerenciamentoAberto, setGerenciamentoAberto] = useState(false);
@@ -227,6 +228,8 @@ const MainLayout = () => {
           </NavLink>
         </nav>
       </div>
+
+      <AtalhoTema tema={tema} onChange={selecionarTema} />
 
       <div className="user-menu-wrapper">
         <button

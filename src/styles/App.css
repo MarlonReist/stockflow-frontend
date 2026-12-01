@@ -54,6 +54,12 @@
   background-color: transparent;
 }
 
+@media (min-width: 1025px) {
+  .sidebar-menu {
+    margin-bottom: 50px;
+  }
+}
+
 .sidebar-link,
 .sidebar-toggle {
   width: 100%;

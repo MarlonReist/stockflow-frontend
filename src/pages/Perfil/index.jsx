@@ -5,10 +5,10 @@ import {
   alterarMinhaSenha,
   buscarMeuPerfil,
 } from "../../services/perfilService";
-import SeletorTema from "./SeletorTema";
+import SeletorTema from "../../components/SeletorTema";
 import "./Perfil.css";
 
-const Perfil = () => {
+const Perfil = ({ tema, selecionarTema }) => {
   const [perfil, setPerfil] = useState(null);
   const [carregando, setCarregando] = useState(true);
   const [erro, setErro] = useState("");
@@ -184,7 +184,7 @@ const Perfil = () => {
       {erro && <p className="perfil-message perfil-message-error">{erro}</p>}
 
       <div className="perfil-content">
-        <SeletorTema />
+        <SeletorTema tema={tema} onChange={selecionarTema} />
 
         {perfil && (
           <div className="perfil-card perfil-info-card">

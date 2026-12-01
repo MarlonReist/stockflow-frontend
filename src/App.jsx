@@ -1,3 +1,4 @@
+import { useState } from "react";
 import MainLayout from "./layouts/MainLayout";
 import { Routes, Route, Navigate, useLocation } from "react-router-dom";
 
@@ -62,15 +63,27 @@ import "./styles/MovimentacaoResponsivo.css";
 import "./styles/Pagination.css";
 
 function App() {
+  const [tema, setTema] = useState(() => document.documentElement.dataset.theme);
   const location = useLocation();
   const token = localStorage.getItem("stockflow_token");
   const rotasPublicas = ["/login", "/ativar-conta", "/redefinir-senha"];
   const rotaPublica =
     rotasPublicas.includes(location.pathname) || location.pathname === "/";
 
+  function selecionarTema(novoTema) {
+    document.documentElement.dataset.theme = novoTema;
+    setTema(novoTema);
+
+    try {
+      localStorage.setItem("stockflow_theme", novoTema);
+    } catch {
+      // A escolha ainda vale na página se o armazenamento estiver bloqueado.
+    }
+  }
+
   return (
     <div className="app-container">
-      {!rotaPublica && <MainLayout />}
+      {!rotaPublica && <MainLayout tema={tema} selecionarTema={selecionarTema} />}
 
       <div className={rotaPublica ? "content public-content" : "content"}>
         <Routes>
@@ -85,7 +98,7 @@ function App() {
           <Route element={<PrivateRoute />}>
             <Route path="/dashboard" element={<Dashboard />} />
 
-            <Route path="/meu-perfil" element={<Perfil />} />
+            <Route path="/meu-perfil" element={<Perfil tema={tema} selecionarTema={selecionarTema} />} />
 
             <Route path="/clientes" element={<Clientes />} />
             <Route path="/categorias" element={<Categorias />} />
