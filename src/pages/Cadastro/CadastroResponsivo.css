@@ -1,3 +1,8 @@
+.cadastro-base-page .documento-erro {
+  color: #dc2626;
+  font-size: 0.875rem;
+}
+
 .cadastro-base-page .cadastro-base-header,
 .cadastro-base-page .cadastro-base-card,
 .cadastro-base-page form,

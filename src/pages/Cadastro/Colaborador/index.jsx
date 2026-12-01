@@ -7,6 +7,7 @@ import {
 } from "../../../services/colaboradorService";
 import { useNavigate, useParams } from "react-router-dom";
 import { IMaskInput } from "react-imask";
+import { erroDocumento } from "../../../utils/documentos.mjs";
 
 const colaboradorInicial = {
   nome: "",
@@ -35,7 +36,7 @@ const Colaborador = () => {
     const carregarColaborador = async () => {
       try {
         const response = await buscarColaboradorPorId(id);
-        setColaborador(response.data);
+        setColaborador({ ...response.data, cpf: response.data.cpf ?? "" });
       } catch (error) {
         mostrarMensagem("Erro ao carregar colaborador", "erro");
       }
@@ -94,9 +95,9 @@ const Colaborador = () => {
       erros.push("Nome é obrigatório");
       camposComErro.nome = true;
     }
-    if (!colaborador.cpf.trim()) {
-      erros.push("CPF é obrigatório");
-      camposComErro.cpf = true;
+    const documentoInvalido = erroDocumento("cpf", colaborador.cpf);
+    if (documentoInvalido) {
+      camposComErro.cpf = documentoInvalido;
     }
     if (!colaborador.cargo.trim()) {
       erros.push("Cargo é obrigatório");
@@ -109,21 +110,21 @@ const Colaborador = () => {
 
     setCamposInvalidos(camposComErro);
 
-    return erros;
+    return { erros, documentoInvalido };
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
 
-    const erros = validarColaborador();
-    if (erros.length > 0) {
+    const { erros, documentoInvalido } = validarColaborador();
+    if (erros.length > 0 || documentoInvalido) {
       erros.forEach((erro) => {
         mostrarMensagem(erro, "erro");
       });
 
       if (!colaborador.nome.trim()) {
         nomeInputRef.current?.focus();
-      } else if (!colaborador.cpf.trim()) {
+      } else if (documentoInvalido) {
         cpfInputRef.current?.focus();
       } else if (!colaborador.cargo.trim()) {
         cargoInputRef.current?.focus();
@@ -152,7 +153,16 @@ const Colaborador = () => {
         ? "Erro ao atualizar colaborador."
         : "Erro ao cadastrar colaborador.";
 
-      const mensagemErro = error.response?.data?.message || mensagemPadrao;
+      const { campo, message } = error.response?.data ?? {};
+      const mensagemErro = message || mensagemPadrao;
+      if (campo === "cpf") {
+        setCamposInvalidos((camposAtuais) => ({
+          ...camposAtuais,
+          cpf: mensagemErro,
+        }));
+        cpfInputRef.current?.focus();
+        return;
+      }
       mostrarMensagem(mensagemErro, "erro");
       return;
     }
@@ -199,8 +209,9 @@ const Colaborador = () => {
           </div>
           <div className="form-row">
             <div className="form-group">
-              <label>CPF</label>
+              <label htmlFor="cpf">CPF</label>
               <IMaskInput
+                id="cpf"
                 inputRef={cpfInputRef}
                 mask="000.000.000-00"
                 name="cpf"
@@ -208,7 +219,14 @@ const Colaborador = () => {
                 value={colaborador.cpf}
                 onAccept={(value) => handleMaskedChange("cpf", value)}
                 className={camposInvalidos.cpf ? "input-error" : ""}
+                aria-invalid={Boolean(camposInvalidos.cpf)}
+                aria-describedby={camposInvalidos.cpf ? "cpf-erro" : undefined}
               />
+              {camposInvalidos.cpf && (
+                <span id="cpf-erro" className="documento-erro" role="alert">
+                  {camposInvalidos.cpf}
+                </span>
+              )}
             </div>
             <div className="form-group">
               <label>Cargo</label>

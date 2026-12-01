@@ -7,6 +7,7 @@ import {
 } from "../../../services/clientesService";
 import { useNavigate, useParams } from "react-router-dom";
 import { IMaskInput } from "react-imask";
+import { erroDocumento, mascaraCnpj } from "../../../utils/documentos.mjs";
 
 const clienteInicial = {
   tipoPessoa: "FISICA",
@@ -44,13 +45,15 @@ const Clientes = () => {
       try {
         const response = await buscarClientePorID(id);
         const dados = response.data;
+        const tipoPessoa = dados.tipoPessoa ?? "FISICA";
 
         setCliente({
-          tipoPessoa: dados.tipoPessoa ?? "FISICA",
+          tipoPessoa,
           nome: dados.nome ?? "",
-          cpf: dados.cpf ?? "",
-          cnpj: dados.cnpj ?? "",
-          responsavelContato: dados.responsavelContato ?? "",
+          cpf: tipoPessoa === "FISICA" ? (dados.cpf ?? "") : "",
+          cnpj: tipoPessoa === "JURIDICA" ? (dados.cnpj ?? "") : "",
+          responsavelContato:
+            tipoPessoa === "JURIDICA" ? (dados.responsavelContato ?? "") : "",
           telefone: dados.telefone ?? "",
           email: dados.email ?? "",
           endereco: dados.endereco ?? "",
@@ -69,18 +72,17 @@ const Clientes = () => {
     setCliente((clienteAtual) => ({
       ...clienteAtual,
       tipoPessoa: novoTipo,
-      cpf: novoTipo === "FISICA" ? clienteAtual.cpf : "",
-      cnpj: novoTipo === "JURIDICA" ? clienteAtual.cnpj : "",
-      responsavelContato:
-        novoTipo === "JURIDICA" ? clienteAtual.responsavelContato : "",
+      cpf: "",
+      cnpj: "",
+      responsavelContato: "",
     }));
 
     setCamposInvalidos((camposAtuais) => ({
       ...camposAtuais,
       tipoPessoa: false,
-      ...(novoTipo === "FISICA"
-        ? { cnpj: false, responsavelContato: false }
-        : { cpf: false }),
+      cpf: false,
+      cnpj: false,
+      responsavelContato: false,
     }));
   };
 
@@ -138,13 +140,12 @@ const Clientes = () => {
       erros.push("Nome é obrigatório");
       camposComErro.nome = true;
     }
-    if (cliente.tipoPessoa === "FISICA" && !cliente.cpf.trim()) {
-      erros.push("CPF é obrigatório");
-      camposComErro.cpf = true;
-    }
-    if (cliente.tipoPessoa === "JURIDICA" && !cliente.cnpj.trim()) {
-      erros.push("CNPJ é obrigatório");
-      camposComErro.cnpj = true;
+    if (!camposComErro.tipoPessoa) {
+      const campo = cliente.tipoPessoa === "FISICA" ? "cpf" : "cnpj";
+      const mensagem = erroDocumento(campo, cliente[campo]);
+      if (mensagem) {
+        camposComErro[campo] = mensagem;
+      }
     }
     if (!cliente.telefone.trim()) {
       erros.push("Telefone é obrigatório");
@@ -168,14 +169,14 @@ const Clientes = () => {
 
     setCamposInvalidos(camposComErro);
 
-    return erros;
+    return { erros, camposComErro };
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
 
-    const erros = validarCliente();
-    if (erros.length > 0) {
+    const { erros, camposComErro } = validarCliente();
+    if (erros.length > 0 || camposComErro.cpf || camposComErro.cnpj) {
       erros.forEach((erro) => {
         mostrarMensagem(erro, "erro");
       });
@@ -184,9 +185,9 @@ const Clientes = () => {
         tipoPessoaInputRef.current?.focus();
       } else if (!cliente.nome.trim()) {
         nomeInputRef.current?.focus();
-      } else if (cliente.tipoPessoa === "FISICA" && !cliente.cpf.trim()) {
+      } else if (camposComErro.cpf) {
         cpfInputRef.current?.focus();
-      } else if (cliente.tipoPessoa === "JURIDICA" && !cliente.cnpj.trim()) {
+      } else if (camposComErro.cnpj) {
         cnpjInputRef.current?.focus();
       } else if (!cliente.telefone.trim()) {
         telefoneInputRef.current?.focus();
@@ -236,7 +237,16 @@ const Clientes = () => {
         ? "Erro ao atualizar cliente."
         : "Erro ao cadastrar cliente.";
 
-      const mensagemErro = error.response?.data?.message || mensagemPadrao;
+      const { campo, message } = error.response?.data ?? {};
+      const mensagemErro = message || mensagemPadrao;
+      if (campo === "cpf" || campo === "cnpj") {
+        setCamposInvalidos((camposAtuais) => ({
+          ...camposAtuais,
+          [campo]: mensagemErro,
+        }));
+        (campo === "cpf" ? cpfInputRef : cnpjInputRef).current?.focus();
+        return;
+      }
       mostrarMensagem(mensagemErro, "erro");
       return;
     }
@@ -314,7 +324,14 @@ const Clientes = () => {
                   value={cliente.cpf}
                   onAccept={(value) => handleMaskedChange("cpf", value)}
                   className={camposInvalidos.cpf ? "input-error" : ""}
+                  aria-invalid={Boolean(camposInvalidos.cpf)}
+                  aria-describedby={camposInvalidos.cpf ? "cpf-erro" : undefined}
                 />
+                {camposInvalidos.cpf && (
+                  <span id="cpf-erro" className="documento-erro" role="alert">
+                    {camposInvalidos.cpf}
+                  </span>
+                )}
               </div>
             ) : (
               <div className="form-group">
@@ -323,13 +340,20 @@ const Clientes = () => {
                   key="cnpj"
                   id="cnpj"
                   inputRef={cnpjInputRef}
-                  mask="00.000.000/0000-00"
+                  {...mascaraCnpj}
                   name="cnpj"
                   placeholder="00.000.000/0000-00"
                   value={cliente.cnpj}
                   onAccept={(value) => handleMaskedChange("cnpj", value)}
                   className={camposInvalidos.cnpj ? "input-error" : ""}
+                  aria-invalid={Boolean(camposInvalidos.cnpj)}
+                  aria-describedby={camposInvalidos.cnpj ? "cnpj-erro" : undefined}
                 />
+                {camposInvalidos.cnpj && (
+                  <span id="cnpj-erro" className="documento-erro" role="alert">
+                    {camposInvalidos.cnpj}
+                  </span>
+                )}
               </div>
             )}
             <div className="form-group">

@@ -7,6 +7,7 @@ import {
 } from "../../../services/fornecedorService";
 import { useNavigate, useParams } from "react-router-dom";
 import { IMaskInput } from "react-imask";
+import { erroDocumento, mascaraCnpj } from "../../../utils/documentos.mjs";
 
 const fornecedorInicial = {
   nome: "",
@@ -31,7 +32,7 @@ const Fornecedor = () => {
     const carregarFornecedor = async () => {
       try {
         const response = await buscarFornecedorPorID(id);
-        setFornecedor(response.data);
+        setFornecedor({ ...response.data, cnpj: response.data.cnpj ?? "" });
       } catch (error) {
         mostrarMensagem("Erro ao carregar fornecedor", "erro");
       }
@@ -90,28 +91,28 @@ const Fornecedor = () => {
       erros.push("Nome é obrigatório");
       camposComErro.nome = true;
     }
-    if (!fornecedor.cnpj.trim()) {
-      erros.push("CNPJ é obrigatório");
-      camposComErro.cnpj = true;
+    const documentoInvalido = erroDocumento("cnpj", fornecedor.cnpj);
+    if (documentoInvalido) {
+      camposComErro.cnpj = documentoInvalido;
     }
 
     setCamposInvalidos(camposComErro);
 
-    return erros;
+    return { erros, documentoInvalido };
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
 
-    const erros = validarFornecedor();
-    if (erros.length > 0) {
+    const { erros, documentoInvalido } = validarFornecedor();
+    if (erros.length > 0 || documentoInvalido) {
       erros.forEach((erro) => {
         mostrarMensagem(erro, "erro");
       });
 
       if (!fornecedor.nome.trim()) {
         nomeInputRef.current?.focus();
-      } else if (!fornecedor.cnpj.trim()) {
+      } else if (documentoInvalido) {
         cnpjInputRef.current?.focus();
       }
 
@@ -136,7 +137,16 @@ const Fornecedor = () => {
         ? "Erro ao atualizar fornecedor."
         : "Erro ao cadastrar fornecedor.";
 
-      const mensagemErro = error.response?.data?.message || mensagemPadrao;
+      const { campo, message } = error.response?.data ?? {};
+      const mensagemErro = message || mensagemPadrao;
+      if (campo === "cnpj") {
+        setCamposInvalidos((camposAtuais) => ({
+          ...camposAtuais,
+          cnpj: mensagemErro,
+        }));
+        cnpjInputRef.current?.focus();
+        return;
+      }
       mostrarMensagem(mensagemErro, "erro");
       return;
     }
@@ -182,16 +192,24 @@ const Fornecedor = () => {
             />
           </div>
           <div className="form-group">
-            <label>CNPJ</label>
+            <label htmlFor="cnpj">CNPJ</label>
             <IMaskInput
+              id="cnpj"
               inputRef={cnpjInputRef}
-              mask="00.000.000/0000-00"
+              {...mascaraCnpj}
               name="cnpj"
               placeholder="00.000.000/0000-00"
               value={fornecedor.cnpj}
               onAccept={(value) => handleMaskedChange("cnpj", value)}
               className={camposInvalidos.cnpj ? "input-error" : ""}
+              aria-invalid={Boolean(camposInvalidos.cnpj)}
+              aria-describedby={camposInvalidos.cnpj ? "cnpj-erro" : undefined}
             />
+            {camposInvalidos.cnpj && (
+              <span id="cnpj-erro" className="documento-erro" role="alert">
+                {camposInvalidos.cnpj}
+              </span>
+            )}
           </div>
           <div className="form-actions">
             <button type="submit">{modoEdicao ? "Atualizar" : "Salvar"}</button>
