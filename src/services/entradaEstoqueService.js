@@ -12,8 +12,8 @@ function deletarEntrada(id) {
   return api.delete(`/entrada_estoque/${id}`);
 }
 
-function buscarEntradaPorId(id) {
-  return api.get(`/entrada_estoque/${id}`);
+function buscarEntradaPorId(id, signal) {
+  return api.get(`/entrada_estoque/${id}`, { signal });
 }
 
 function atualizarEntrada(id, entrada) {

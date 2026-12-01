@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import "./ItensDetalhe.css";
 import {
   FiChevronsLeft,
@@ -17,7 +17,6 @@ import { listarProdutos } from "../../../services/produtoService";
 import { formatarUnidadeMedida } from "../../../utils/unidadeMedida";
 import {
   cadastrarEntradaItem,
-  listarEntradaItens,
   deletarEntradaItem,
   atualizarEntradaItem,
 } from "../../../services/entradaItemService";
@@ -56,11 +55,11 @@ const ItensDetalhe = () => {
   const itensPorPaginaEntrada = 10;
   const itensPorPaginaProduto = 10;
   const [produtos, setProdutos] = useState([]);
-  const [entradaItens, setEntradaItens] = useState([]);
   const { id } = useParams();
   const navigate = useNavigate();
+  const consultaEntrada = useRef(null);
 
-  const entradaItensFiltrados = entradaItens;
+  const entradaItensFiltrados = entrada?.itens ?? [];
 
   const handleOrdenar = (coluna) => {
     setOrdenacao((ordenacaoAtual) => {
@@ -79,10 +78,15 @@ const ItensDetalhe = () => {
   };
 
   const carregarEntrada = async () => {
+    consultaEntrada.current?.abort();
+    const controller = new AbortController();
+    consultaEntrada.current = controller;
+    const { signal } = controller;
     try {
-      const response = await buscarEntradaPorId(id);
-      setEntrada(response.data);
+      const response = await buscarEntradaPorId(id, signal);
+      if (!signal.aborted) setEntrada(response.data);
     } catch (error) {
+      if (signal.aborted) return;
       mostrarMensagem(
         error.response?.data?.message || "Erro ao carregar os dados da Compra.",
         "erro",
@@ -91,20 +95,12 @@ const ItensDetalhe = () => {
   };
 
   useEffect(() => {
-  carregarEntrada();
-}, [id]);
-
-  const carregarEntradaItens = async () => {
-    try {
-      const response = await listarEntradaItens();
-      const itensDaEntrada = response.data.filter((item) => {
-        return item.entradaEstoqueId === Number(id);
-      });
-      setEntradaItens(itensDaEntrada);
-    } catch (error) {
-      mostrarMensagem("Erro ao listar itens da compra", "erro");
-    }
-  };
+    setEntrada(null);
+    setItemSelecionado(null);
+    setPaginaEntradaItensAtual(1);
+    carregarEntrada();
+    return () => consultaEntrada.current?.abort();
+  }, [id]);
 
   useEffect(() => {
     const buscarProdutos = async () => {
@@ -192,7 +188,6 @@ const ItensDetalhe = () => {
       }));
       setMovimentacaoSalva(true);
       mostrarMensagem("Item salvo com sucesso", "sucesso");
-      carregarEntradaItens();
       carregarEntrada();
     } catch (error) {
       mostrarMensagem(error.response?.data?.message, "erro");
@@ -224,10 +219,6 @@ const ItensDetalhe = () => {
   const handleDelete = async (id) => {
     try {
       await deletarEntradaItem(id);
-
-      setEntradaItens((entradaItensAtuais) =>
-        entradaItensAtuais.filter((entradaItem) => entradaItem.id !== id),
-      );
 
       carregarEntrada();
       mostrarMensagem("Item excluido com sucesso", "sucesso");
@@ -387,7 +378,7 @@ const ItensDetalhe = () => {
   const handleRecarregarEntradaItens = () => {
     setItemSelecionado(null);
     setPaginaEntradaItensAtual(1);
-    carregarEntradaItens();
+    carregarEntrada();
   };
   const handleRecarregarProduto = () => {
     setBuscaProduto("");

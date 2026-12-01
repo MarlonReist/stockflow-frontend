@@ -29,6 +29,7 @@ const ItensEntrada = () => {
   const [buscaData, setBuscaData] = useState("");
   const [entradaSelecionada, setEntradaSelecionada] = useState(null);
   const [acaoConfirmacao, setAcaoConfirmacao] = useState("");
+  const [finalizando, setFinalizando] = useState(false);
   const [paginaAtual, setPaginaAtual] = useState(1);
   const [ordenacao, setOrdenacao] = useState({
     coluna: "id",
@@ -86,12 +87,14 @@ const ItensEntrada = () => {
   };
 
   const handleFinalizar = async (entrada) => {
+    if (finalizando) return;
+    setFinalizando(true);
     try {
-      await finalizarEntrada(entrada.id);
+      const { data: entradaFinalizada } = await finalizarEntrada(entrada.id);
       setEntradas((entradasAtuais) =>
         entradasAtuais.map((entradaAtual) =>
           entradaAtual.id === entrada.id
-            ? { ...entradaAtual, status: "FINALIZADA" }
+            ? entradaFinalizada
             : entradaAtual,
         ),
       );
@@ -104,6 +107,8 @@ const ItensEntrada = () => {
       mostrarMensagem(mensagemErro, "erro");
       setEntradaSelecionada(null);
       setAcaoConfirmacao("");
+    } finally {
+      setFinalizando(false);
     }
   };
 
@@ -517,6 +522,7 @@ const ItensEntrada = () => {
               <button
                 type="button"
                 className="danger-button"
+                disabled={finalizando}
                 onClick={() => {
                   acaoConfirmacao === "finalizar"
                     ? handleFinalizar(entradaSelecionada)
