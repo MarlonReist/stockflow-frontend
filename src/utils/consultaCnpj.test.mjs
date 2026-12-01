@@ -23,7 +23,7 @@ test("usa os campos existentes e preserva dados já preenchidos ou editados", ()
     ),
     {
       nome: "Nome salvo", email: "", telefone: "(11) 2345-6789",
-      endereco: "Rua Central, 10, São Paulo - SP", responsavelContato: "Contato",
+      endereco: "", responsavelContato: "Contato",
     },
   );
 });

@@ -7,15 +7,9 @@ export function dadosFornecedorCnpj(dados) {
 }
 
 export function dadosClienteCnpj(dados) {
-  const { logradouro, numero, complemento, bairro, municipio, uf, cep } = dados.endereco ?? {};
-  const localidade = [municipio, uf].map(texto).filter(Boolean).join(" - ");
-  const endereco = [logradouro, numero, complemento, bairro, localidade, cep]
-    .map(texto)
-    .filter(Boolean)
-    .join(", ");
   const telefone = texto(dados.telefone).replace(/^(\d{2})(\d{4,5})(\d{4})$/, "($1) $2-$3");
 
-  return { ...dadosFornecedorCnpj(dados), telefone, email: texto(dados.email), endereco };
+  return { ...dadosFornecedorCnpj(dados), telefone, email: texto(dados.email) };
 }
 
 export function preencherCamposCnpj(formulario, sugestoes, camposManuais) {

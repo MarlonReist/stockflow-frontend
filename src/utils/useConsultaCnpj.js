@@ -32,5 +32,8 @@ export default function useConsultaCnpj(id, mapearDados) {
   }
 
   const aviso = resultado.carregando ? "Consultando CNPJ…" : resultado.aviso;
-  return { consultar: consulta.consultar, limparConsulta, marcarCampoManual, preencher, aviso };
+  return {
+    consultar: consulta.consultar, limparConsulta, marcarCampoManual, preencher, aviso,
+    endereco: resultado.dados?.endereco,
+  };
 }

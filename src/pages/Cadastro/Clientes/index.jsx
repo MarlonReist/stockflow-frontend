@@ -10,6 +10,9 @@ import { IMaskInput } from "react-imask";
 import { erroDocumento, mascaraCnpj } from "../../../utils/documentos.mjs";
 import { dadosClienteCnpj } from "../../../utils/consultaCnpj.mjs";
 import useConsultaCnpj from "../../../utils/useConsultaCnpj";
+import { errosEndereco } from "../../../utils/endereco.mjs";
+import EnderecoCampos from "./EnderecoCampos";
+import useEndereco from "./useEndereco";
 
 const mascarasTelefone = [{ mask: "(00) 0000-0000" }, { mask: "(00) 00000-0000" }];
 
@@ -22,16 +25,33 @@ const clienteInicial = {
   telefone: "",
   email: "",
   endereco: "",
+  enderecoDetalhado: {},
 };
 
 const Clientes = () => {
   const [dadosCliente, setCliente] = useState({ ...clienteInicial });
   const [mensagens, setMensagens] = useState([]);
   const [camposInvalidos, setCamposInvalidos] = useState({});
+  const [estruturandoLegado, setEstruturandoLegado] = useState(false);
   const navigate = useNavigate();
   const { id } = useParams();
   const consultaCnpj = useConsultaCnpj(id, dadosClienteCnpj);
   const cliente = consultaCnpj.preencher(dadosCliente);
+  const consultaEndereco = useEndereco(
+    id, dadosCliente.enderecoDetalhado,
+    cliente.tipoPessoa === "JURIDICA" ? consultaCnpj.endereco : undefined,
+    (campos) => {
+      setCliente((atual) => ({
+        ...atual,
+        enderecoDetalhado: { ...atual.enderecoDetalhado, ...campos },
+      }));
+      setCamposInvalidos((atuais) => ({
+        ...atuais,
+        endereco: Object.fromEntries(Object.entries(atuais.endereco ?? {})
+          .filter(([campo]) => !(campo in campos))),
+      }));
+    },
+  );
   const modoEdicao = Boolean(id);
   const tipoPessoaInputRef = useRef(null);
   const nomeInputRef = useRef(null);
@@ -52,6 +72,7 @@ const Clientes = () => {
         const response = await buscarClientePorID(id);
         const dados = response.data;
         const tipoPessoa = dados.tipoPessoa ?? "FISICA";
+        setEstruturandoLegado(false);
 
         setCliente({
           tipoPessoa,
@@ -63,6 +84,7 @@ const Clientes = () => {
           telefone: dados.telefone ?? "",
           email: dados.email ?? "",
           endereco: dados.endereco ?? "",
+          enderecoDetalhado: dados.enderecoDetalhado ?? (dados.endereco ? null : {}),
         });
       } catch (error) {
         mostrarMensagem("Erro ao carregar cliente", "erro");
@@ -170,9 +192,12 @@ const Clientes = () => {
       erros.push("Email é obrigatório");
       camposComErro.email = true;
     }
-    if (!cliente.endereco.trim()) {
-      erros.push("Endereço é obrigatório");
-      camposComErro.endereco = true;
+    if (consultaEndereco.endereco) {
+      const invalidos = errosEndereco(consultaEndereco.endereco);
+      if (Object.keys(invalidos).length) {
+        erros.push("Confira os campos do endereço");
+        camposComErro.endereco = invalidos;
+      }
     }
 
     setCamposInvalidos(camposComErro);
@@ -206,7 +231,7 @@ const Clientes = () => {
         responsavelContatoInputRef.current?.focus();
       } else if (!cliente.email.trim()) {
         emailInputRef.current?.focus();
-      } else if (!cliente.endereco.trim()) {
+      } else if (camposComErro.endereco) {
         enderecoInputRef.current?.focus();
       }
 
@@ -218,7 +243,9 @@ const Clientes = () => {
       nome: cliente.nome,
       telefone: cliente.telefone,
       email: cliente.email,
-      endereco: cliente.endereco,
+      ...(consultaEndereco.endereco
+        ? { enderecoDetalhado: consultaEndereco.endereco }
+        : { endereco: cliente.endereco }),
       ...(cliente.tipoPessoa === "FISICA"
         ? { cpf: cliente.cpf }
         : {
@@ -261,6 +288,7 @@ const Clientes = () => {
   };
   const handleClear = () => {
     consultaCnpj.limparConsulta();
+    consultaEndereco.limpar();
     setCliente({ ...clienteInicial });
     setCamposInvalidos({});
   };
@@ -420,18 +448,35 @@ const Clientes = () => {
               className={camposInvalidos.email ? "input-error" : ""}
             />
           </div>
-          <div className="form-group">
-            <label>Endereço</label>
-            <input
-              ref={enderecoInputRef}
-              type="text"
-              name="endereco"
-              placeholder="Rua, Número, Bairro, cidade, UF"
-              value={cliente.endereco}
-              onChange={handleChange}
-              className={camposInvalidos.endereco ? "input-error" : ""}
-            />
-          </div>
+          {consultaEndereco.endereco ? (
+            <>
+              {estruturandoLegado && (
+                <div className="form-group">
+                  <label htmlFor="endereco-legado">Endereço anterior</label>
+                  <input id="endereco-legado" value={cliente.endereco} readOnly />
+                  <button type="button" className="cliente-estruturar-endereco" onClick={() => {
+                    consultaEndereco.limpar();
+                    setCliente((atual) => ({ ...atual, enderecoDetalhado: null }));
+                    setEstruturandoLegado(false);
+                  }}>Manter endereço cadastrado</button>
+                </div>
+              )}
+              <EnderecoCampos endereco={consultaEndereco.endereco} editar={consultaEndereco.editar}
+                avisoCep={consultaEndereco.aviso} erros={camposInvalidos.endereco} cepRef={enderecoInputRef} />
+            </>
+          ) : (
+            <div className="form-group">
+              <label htmlFor="endereco-legado">Endereço cadastrado</label>
+              <input id="endereco-legado" value={cliente.endereco} readOnly />
+              <button type="button" className="cliente-estruturar-endereco"
+                onClick={() => {
+                  setEstruturandoLegado(true);
+                  setCliente((atual) => ({ ...atual, enderecoDetalhado: {} }));
+                }}>
+                Estruturar endereço
+              </button>
+            </div>
+          )}
           <div className="form-actions">
             <button type="submit">{modoEdicao ? "Atualizar" : "Salvar"}</button>
             <button

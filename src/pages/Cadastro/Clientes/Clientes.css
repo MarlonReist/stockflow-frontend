@@ -254,3 +254,48 @@
     align-items: stretch;
   }
 }
+.cliente-endereco {
+  min-width: 0;
+  margin: 0;
+  padding: 12px;
+  border: 1px solid var(--border-color, #cbd5e1);
+  border-radius: 8px;
+}
+
+.cliente-endereco legend {
+  padding: 0 4px;
+  font-weight: 600;
+}
+
+.cliente-endereco-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.cliente-endereco-grid .form-group {
+  margin: 0;
+  min-width: 0;
+}
+
+.endereco-logradouro,
+.endereco-complemento,
+.endereco-municipio {
+  grid-column: span 2;
+}
+
+.cliente-estruturar-endereco {
+  align-self: flex-start;
+  color: inherit;
+  background: transparent;
+  border: 0;
+  padding: 4px 0;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+@media (max-width: 700px) {
+  .cliente-endereco-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
