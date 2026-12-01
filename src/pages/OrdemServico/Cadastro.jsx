@@ -1,3 +1,5 @@
+import ErroCampo from "../../components/ErroCampo";
+import { consolidarErros, errosDaApi, incluirMensagem, removerErros } from "../../utils/errosFormulario.mjs";
 import React, { useEffect, useRef, useState } from "react";
 import {
   FiArrowLeft,
@@ -203,10 +205,7 @@ const CadastroOrdemServico = () => {
   const mostrarMensagem = (texto, tipo) => {
     const id = `${Date.now()}-${Math.random()}`;
 
-    setMensagens((mensagensAtuais) => [
-      ...mensagensAtuais,
-      { id, texto, tipo },
-    ]);
+    setMensagens((mensagensAtuais) => incluirMensagem(mensagensAtuais, { id, texto, tipo }));
 
     setTimeout(() => {
       setMensagens((mensagensAtuais) =>
@@ -776,44 +775,39 @@ const CadastroOrdemServico = () => {
   };
 
   const validarOrdem = () => {
-    const erros = [];
     const camposComErro = {};
 
     if (modoEdicao) {
       if (!ordem.tipoOrdemServicoId || !ordem.tipoOrdemServicoNome) {
-        camposComErro.tipoOrdemServicoId = true;
-        erros.push("Selecione um tipo de ordem de serviço válido.");
+        camposComErro.tipoOrdemServicoId = "Selecione um tipo de ordem de serviço válido.";
       }
 
       if (!ordem.descricao.trim()) {
-        camposComErro.descricao = true;
-        erros.push("Descricao e obrigatoria.");
+        camposComErro.descricao = "Descrição é obrigatória.";
       }
 
       setCamposInvalidos(camposComErro);
-      return erros;
+      return camposComErro;
     }
 
     if (!ordem.clienteId || !ordem.clienteNome) {
-      camposComErro.clienteId = true;
-      erros.push("Selecione um cliente valido.");
+      camposComErro.clienteId = "Selecione um cliente válido.";
     }
 
     if (!ordem.tipoOrdemServicoId || !ordem.tipoOrdemServicoNome) {
-      camposComErro.tipoOrdemServicoId = true;
-      erros.push("Selecione um tipo de ordem de serviço válido.");
+      camposComErro.tipoOrdemServicoId = "Selecione um tipo de ordem de serviço válido.";
     }
 
     if (!ordem.descricao.trim()) {
-      camposComErro.descricao = true;
-      erros.push("Descricao e obrigatoria.");
+      camposComErro.descricao = "Descrição é obrigatória.";
     }
 
     setCamposInvalidos(camposComErro);
-    return erros;
+    return camposComErro;
   };
 
   const handleAgendarOrdem = async () => {
+    setMensagens(removerErros);
     if (!agendamentoEditavel) {
       mostrarMensagem(
         "Apenas ordens abertas ou agendadas podem ter o agendamento atualizado.",
@@ -827,27 +821,20 @@ const CadastroOrdemServico = () => {
     const camposComErro = {};
 
     if (!ordem.colaboradorId || !ordem.colaboradorNome) {
-      camposComErro.colaboradorId = true;
+      camposComErro.colaboradorId = "Selecione um colaborador para agendar a ordem de serviço.";
     }
 
     if (!ordem.dataAgendada) {
-      camposComErro.dataAgendada = true;
+      camposComErro.dataAgendada = "Informe a data e hora do agendamento.";
     }
 
-    setCamposInvalidos((camposAtuais) => ({
-      ...camposAtuais,
-      ...camposComErro,
-    }));
+    setCamposInvalidos(camposComErro);
 
     if (Object.keys(camposComErro).length > 0) {
+      mostrarMensagem(consolidarErros(camposComErro), "erro");
       if (camposComErro.colaboradorId) {
-        mostrarMensagem(
-          "Selecione um colaborador para agendar a ordem de serviço.",
-          "erro",
-        );
         colaboradorIdInputRef.current?.focus();
       } else {
-        mostrarMensagem("Informe a data e hora do agendamento.", "erro");
         dataAgendadaInputRef.current?.focus();
       }
 
@@ -883,9 +870,11 @@ const CadastroOrdemServico = () => {
         "sucesso",
       );
     } catch (error) {
+      const dados = error.response?.data;
+      const erros = errosDaApi(dados);
+      setCamposInvalidos(erros);
       mostrarMensagem(
-        error.response?.data?.message ||
-          "Não foi possível agendar a ordem de serviço.",
+        consolidarErros(erros) || dados?.message || "Não foi possível agendar a ordem de serviço.",
         "erro",
       );
     } finally {
@@ -895,17 +884,16 @@ const CadastroOrdemServico = () => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    setMensagens(removerErros);
 
     if (ordemSalva || ordemEncerrada) {
       return;
     }
 
-    const erros = validarOrdem();
+    const camposComErro = validarOrdem();
 
-    if (erros.length > 0) {
-      erros.forEach((erro) => {
-        mostrarMensagem(erro, "erro");
-      });
+    if (Object.keys(camposComErro).length > 0) {
+      mostrarMensagem(consolidarErros(camposComErro), "erro");
 
       if (!modoEdicao && (!ordem.clienteId || !ordem.clienteNome)) {
         clienteIdInputRef.current?.focus();
@@ -1030,9 +1018,10 @@ const CadastroOrdemServico = () => {
       const mensagemPadrao = modoEdicao
         ? "Erro ao atualizar ordem de serviço."
         : "Erro ao cadastrar ordem de serviço.";
-      const mensagemErro = error.response?.data?.message || mensagemPadrao;
-
-      mostrarMensagem(mensagemErro, "erro");
+      const dados = error.response?.data;
+      const erros = errosDaApi(dados);
+      setCamposInvalidos(erros);
+      mostrarMensagem(consolidarErros(erros) || dados?.message || mensagemPadrao, "erro");
     }
   };
 
@@ -1229,6 +1218,8 @@ const CadastroOrdemServico = () => {
                   onChange={handleClienteIdChange}
                   readOnly={clienteBloqueado}
                   className={camposInvalidos.clienteId ? "input-error" : ""}
+                  aria-invalid={Boolean(camposInvalidos.clienteId)}
+                  aria-describedby={camposInvalidos.clienteId ? "clienteId-erro" : undefined}
                 />
                 <input
                   type="text"
@@ -1250,6 +1241,7 @@ const CadastroOrdemServico = () => {
                   <FiSearch />
                 </button>
               </div>
+              <ErroCampo campo="clienteId" mensagem={camposInvalidos.clienteId} />
             </div>
 
             {ordem.clienteId && ordem.clienteNome && (
@@ -1298,6 +1290,8 @@ const CadastroOrdemServico = () => {
                   onChange={handleColaboradorIdChange}
                   readOnly={colaboradorBloqueado}
                   className={camposInvalidos.colaboradorId ? "input-error" : ""}
+                  aria-invalid={Boolean(camposInvalidos.colaboradorId)}
+                  aria-describedby={camposInvalidos.colaboradorId ? "colaboradorId-erro" : undefined}
                 />
                 <input
                   type="text"
@@ -1319,6 +1313,7 @@ const CadastroOrdemServico = () => {
                   <FiSearch />
                 </button>
               </div>
+              <ErroCampo campo="colaboradorId" mensagem={camposInvalidos.colaboradorId} />
             </div>
 
             {modoEdicao && (
@@ -1355,7 +1350,10 @@ const CadastroOrdemServico = () => {
                   onChange={handleChange}
                   disabled={!agendamentoEditavel}
                   className={camposInvalidos.dataAgendada ? "input-error" : ""}
+                  aria-invalid={Boolean(camposInvalidos.dataAgendada)}
+                  aria-describedby={camposInvalidos.dataAgendada ? "dataAgendada-erro" : undefined}
                 />
+                <ErroCampo campo="dataAgendada" mensagem={camposInvalidos.dataAgendada} />
               </div>
             )}
 
@@ -1388,6 +1386,8 @@ const CadastroOrdemServico = () => {
                   className={
                     camposInvalidos.tipoOrdemServicoId ? "input-error" : ""
                   }
+                  aria-invalid={Boolean(camposInvalidos.tipoOrdemServicoId)}
+                  aria-describedby={camposInvalidos.tipoOrdemServicoId ? "tipoOrdemServicoId-erro" : undefined}
                 />
 
                 <input
@@ -1411,6 +1411,7 @@ const CadastroOrdemServico = () => {
                   <FiSearch />
                 </button>
               </div>
+              <ErroCampo campo="tipoOrdemServicoId" mensagem={camposInvalidos.tipoOrdemServicoId} />
             </div>
             <div className="form-group form-group-full">
               <label>Descricao</label>
@@ -1422,7 +1423,10 @@ const CadastroOrdemServico = () => {
                 onChange={handleChange}
                 readOnly={descricaoBloqueada}
                 className={camposInvalidos.descricao ? "input-error" : ""}
+                aria-invalid={Boolean(camposInvalidos.descricao)}
+                aria-describedby={camposInvalidos.descricao ? "descricao-erro" : undefined}
               />
+              <ErroCampo campo="descricao" mensagem={camposInvalidos.descricao} />
             </div>
             {modoEdicao && (
               <div className="os-lifecycle-panel">

@@ -53,7 +53,7 @@
   font-weight: 600;
 }
 
-.produto-page .form-group small {
+.produto-page .form-group small:not(.erro-campo) {
   color: var(--text-secondary);
   font-size: 12px;
   line-height: 1.4;

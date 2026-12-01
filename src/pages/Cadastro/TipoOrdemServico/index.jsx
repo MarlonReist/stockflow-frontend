@@ -1,3 +1,5 @@
+import ErroCampo from "../../../components/ErroCampo";
+import { consolidarErros, errosDaApi, incluirMensagem, removerErros } from "../../../utils/errosFormulario.mjs";
 import React, { useEffect, useRef, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import {
@@ -24,14 +26,11 @@ const TipoOrdemServico = () => {
   const mostrarMensagem = (texto, tipoMensagem) => {
     const mensagemId = `${Date.now()}-${Math.random()}`;
 
-    setMensagens((mensagensAtuais) => [
-      ...mensagensAtuais,
-      {
+    setMensagens((mensagensAtuais) => incluirMensagem(mensagensAtuais, {
         id: mensagemId,
         texto,
         tipo: tipoMensagem,
-      },
-    ]);
+      }));
 
     setTimeout(() => {
       setMensagens((mensagensAtuais) =>
@@ -81,25 +80,24 @@ const TipoOrdemServico = () => {
   };
 
   const validarTipo = () => {
-    const erros = [];
     const camposComErro = {};
 
     if (!tipo.nome.trim()) {
-      erros.push("Nome é obrigatório.");
-      camposComErro.nome = true;
+      camposComErro.nome = "Nome é obrigatório.";
     }
 
     setCamposInvalidos(camposComErro);
-    return erros;
+    return camposComErro;
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    setMensagens(removerErros);
 
-    const erros = validarTipo();
+    const camposComErro = validarTipo();
 
-    if (erros.length > 0) {
-      erros.forEach((erro) => mostrarMensagem(erro, "erro"));
+    if (Object.keys(camposComErro).length > 0) {
+      mostrarMensagem(consolidarErros(camposComErro), "erro");
       nomeInputRef.current?.focus();
       return;
     }
@@ -136,7 +134,10 @@ const TipoOrdemServico = () => {
         ? "Erro ao atualizar tipo de ordem de serviço."
         : "Erro ao cadastrar tipo de ordem de serviço.";
 
-      mostrarMensagem(error.response?.data?.message || mensagemPadrao, "erro");
+      const dados = error.response?.data;
+      const erros = errosDaApi(dados);
+      setCamposInvalidos(erros);
+      mostrarMensagem(consolidarErros(erros) || dados?.message || mensagemPadrao, "erro");
     }
   };
 
@@ -185,7 +186,10 @@ const TipoOrdemServico = () => {
               value={tipo.nome}
               onChange={handleChange}
               className={camposInvalidos.nome ? "input-error" : ""}
+              aria-invalid={Boolean(camposInvalidos.nome)}
+              aria-describedby={camposInvalidos.nome ? "nome-erro" : undefined}
             />
+            <ErroCampo campo="nome" mensagem={camposInvalidos.nome} />
           </div>
 
           <div className="form-actions">

@@ -1,3 +1,5 @@
+import ErroCampo from "../../../components/ErroCampo";
+import { consolidarErros, errosDaApi, incluirMensagem, removerErros } from "../../../utils/errosFormulario.mjs";
 import React, { useState, useEffect, useRef } from "react";
 import "./Almoxarifado.css";
 import {
@@ -54,10 +56,7 @@ const Almoxarifado = () => {
   const mostrarMensagem = (texto, tipo) => {
     const id = `${Date.now()}-${Math.random()}`;
 
-    setMensagens((mensagensAtuais) => [
-      ...mensagensAtuais,
-      { id, texto, tipo },
-    ]);
+    setMensagens((mensagensAtuais) => incluirMensagem(mensagensAtuais, { id, texto, tipo }));
 
     setTimeout(() => {
       setMensagens((mensagensAtuais) =>
@@ -67,27 +66,24 @@ const Almoxarifado = () => {
   };
 
   const validarAlmoxarifado = () => {
-    const erros = [];
     const camposComErro = {};
 
     if (!almoxarifado.nome.trim()) {
-      erros.push("Nome é obrigatório");
-      camposComErro.nome = true;
+      camposComErro.nome = "Nome é obrigatório";
     }
 
     setCamposInvalidos(camposComErro);
 
-    return erros;
+    return camposComErro;
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    setMensagens(removerErros);
 
-    const erros = validarAlmoxarifado();
-    if (erros.length > 0) {
-      erros.forEach((erro) => {
-        mostrarMensagem(erro, "erro");
-      });
+    const camposComErro = validarAlmoxarifado();
+    if (Object.keys(camposComErro).length > 0) {
+      mostrarMensagem(consolidarErros(camposComErro), "erro");
 
       if (!almoxarifado.nome.trim()) {
         nomeInputRef.current?.focus();
@@ -114,8 +110,10 @@ const Almoxarifado = () => {
         ? "Erro ao atualizar almoxarifado."
         : "Erro ao cadastrar almoxarifado.";
 
-      const mensagemErro = error.response?.data?.message || mensagemPadrao;
-      mostrarMensagem(mensagemErro, "erro");
+      const dados = error.response?.data;
+      const erros = errosDaApi(dados);
+      setCamposInvalidos(erros);
+      mostrarMensagem(consolidarErros(erros) || dados?.message || mensagemPadrao, "erro");
       return;
     }
   };
@@ -159,7 +157,10 @@ const Almoxarifado = () => {
               value={almoxarifado.nome}
               onChange={handleChange}
               className={camposInvalidos.nome ? "input-error" : ""}
+              aria-invalid={Boolean(camposInvalidos.nome)}
+              aria-describedby={camposInvalidos.nome ? "nome-erro" : undefined}
             />
+            <ErroCampo campo="nome" mensagem={camposInvalidos.nome} />
           </div>
           <div className="form-group almoxarifado-principal-group">
             <label className="toggle-option">

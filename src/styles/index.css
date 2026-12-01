@@ -60,3 +60,13 @@ input,
 button {
   font-family: inherit;
 }
+
+small.erro-campo {
+  color: var(--text-red, #fca5a5);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.form-message-erro {
+  white-space: pre-line;
+}

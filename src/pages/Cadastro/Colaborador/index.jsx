@@ -1,3 +1,5 @@
+import ErroCampo from "../../../components/ErroCampo";
+import { consolidarErros, errosDaApi, incluirMensagem, removerErros } from "../../../utils/errosFormulario.mjs";
 import React, { useState, useEffect, useRef } from "react";
 import "./Colaborador.css";
 import {
@@ -75,10 +77,7 @@ const Colaborador = () => {
   const mostrarMensagem = (texto, tipo) => {
     const id = `${Date.now()}-${Math.random()}`;
 
-    setMensagens((mensagensAtuais) => [
-      ...mensagensAtuais,
-      { id, texto, tipo },
-    ]);
+    setMensagens((mensagensAtuais) => incluirMensagem(mensagensAtuais, { id, texto, tipo }));
 
     setTimeout(() => {
       setMensagens((mensagensAtuais) =>
@@ -88,43 +87,38 @@ const Colaborador = () => {
   };
 
   const validarColaborador = () => {
-    const erros = [];
     const camposComErro = {};
 
     if (!colaborador.nome.trim()) {
-      erros.push("Nome é obrigatório");
-      camposComErro.nome = true;
+      camposComErro.nome = "Nome é obrigatório";
     }
     const documentoInvalido = erroDocumento("cpf", colaborador.cpf);
     if (documentoInvalido) {
       camposComErro.cpf = documentoInvalido;
     }
     if (!colaborador.cargo.trim()) {
-      erros.push("Cargo é obrigatório");
-      camposComErro.cargo = true;
+      camposComErro.cargo = "Cargo é obrigatório";
     }
     if (!colaborador.telefone.trim()) {
-      erros.push("Telefone é obrigatório");
-      camposComErro.telefone = true;
+      camposComErro.telefone = "Telefone é obrigatório";
     }
 
     setCamposInvalidos(camposComErro);
 
-    return { erros, documentoInvalido };
+    return camposComErro;
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    setMensagens(removerErros);
 
-    const { erros, documentoInvalido } = validarColaborador();
-    if (erros.length > 0 || documentoInvalido) {
-      erros.forEach((erro) => {
-        mostrarMensagem(erro, "erro");
-      });
+    const camposComErro = validarColaborador();
+    if (Object.keys(camposComErro).length > 0) {
+      mostrarMensagem(consolidarErros(camposComErro), "erro");
 
       if (!colaborador.nome.trim()) {
         nomeInputRef.current?.focus();
-      } else if (documentoInvalido) {
+      } else if (camposComErro.cpf) {
         cpfInputRef.current?.focus();
       } else if (!colaborador.cargo.trim()) {
         cargoInputRef.current?.focus();
@@ -153,17 +147,14 @@ const Colaborador = () => {
         ? "Erro ao atualizar colaborador."
         : "Erro ao cadastrar colaborador.";
 
-      const { campo, message } = error.response?.data ?? {};
-      const mensagemErro = message || mensagemPadrao;
+      const dados = error.response?.data;
+      const erros = errosDaApi(dados);
+      setCamposInvalidos(erros);
+      const campo = dados?.campo;
       if (campo === "cpf") {
-        setCamposInvalidos((camposAtuais) => ({
-          ...camposAtuais,
-          cpf: mensagemErro,
-        }));
         cpfInputRef.current?.focus();
-        return;
       }
-      mostrarMensagem(mensagemErro, "erro");
+      mostrarMensagem(consolidarErros(erros) || dados?.message || mensagemPadrao, "erro");
       return;
     }
   };
@@ -205,7 +196,10 @@ const Colaborador = () => {
               value={colaborador.nome}
               onChange={handleChange}
               className={camposInvalidos.nome ? "input-error" : ""}
+              aria-invalid={Boolean(camposInvalidos.nome)}
+              aria-describedby={camposInvalidos.nome ? "nome-erro" : undefined}
             />
+            <ErroCampo campo="nome" mensagem={camposInvalidos.nome} />
           </div>
           <div className="form-row">
             <div className="form-group">
@@ -238,7 +232,10 @@ const Colaborador = () => {
                 value={colaborador.cargo}
                 onChange={handleChange}
                 className={camposInvalidos.cargo ? "input-error" : ""}
+                aria-invalid={Boolean(camposInvalidos.cargo)}
+                aria-describedby={camposInvalidos.cargo ? "cargo-erro" : undefined}
               />
+              <ErroCampo campo="cargo" mensagem={camposInvalidos.cargo} />
             </div>
           </div>
           <div className="form-group">
@@ -251,7 +248,10 @@ const Colaborador = () => {
               value={colaborador.telefone}
               onAccept={(value) => handleMaskedChange("telefone", value)}
               className={camposInvalidos.telefone ? "input-error" : ""}
+              aria-invalid={Boolean(camposInvalidos.telefone)}
+              aria-describedby={camposInvalidos.telefone ? "telefone-erro" : undefined}
             />
+            <ErroCampo campo="telefone" mensagem={camposInvalidos.telefone} />
           </div>
           <div className="form-actions">
             <button type="submit">{modoEdicao ? "Atualizar" : "Salvar"}</button>

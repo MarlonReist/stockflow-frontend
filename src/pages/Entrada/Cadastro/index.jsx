@@ -1,3 +1,5 @@
+import ErroCampo from "../../../components/ErroCampo";
+import { consolidarErros, errosDaApi, incluirMensagem, removerErros } from "../../../utils/errosFormulario.mjs";
 import React, { useState, useEffect, useRef } from "react";
 import "./Cadastro.css";
 import { cadastrarEntrada } from "../../../services/entradaEstoqueService";
@@ -39,10 +41,7 @@ const CadastroEntrada = () => {
   const mostrarMensagem = (texto, tipo) => {
     const id = `${Date.now()}-${Math.random()}`;
 
-    setMensagens((mensagensAtuais) => [
-      ...mensagensAtuais,
-      { id, texto, tipo },
-    ]);
+    setMensagens((mensagensAtuais) => incluirMensagem(mensagensAtuais, { id, texto, tipo }));
 
     setTimeout(() => {
       setMensagens((mensagensAtuais) =>
@@ -75,38 +74,35 @@ const CadastroEntrada = () => {
     buscarAlmoxarifados();
   }, []);
 
-  const validarCadastro = () => {
-    const erros = [];
+  const validarCadastro = (validadeValor) => {
     const camposComErro = {};
 
     if (!entrada.fornecedorId.trim()) {
-      camposComErro.fornecedorId = true;
-      erros.push("Fornecedor é obrigatório");
+      camposComErro.fornecedorId = "Fornecedor é obrigatório";
     }
     if (!entrada.almoxarifadoId.trim()) {
-      camposComErro.almoxarifadoId = true;
-      erros.push("Almoxarifado é obrigatório");
+      camposComErro.almoxarifadoId = "Almoxarifado é obrigatório";
     }
     if (
       entrada.valorTotalNotaFiscal !== "" &&
       Number(entrada.valorTotalNotaFiscal) < 0
     ) {
-      camposComErro.valorTotalNotaFiscal = true;
-      erros.push("Valor total da nota fiscal não pode ser negativo");
+      camposComErro.valorTotalNotaFiscal = "Valor total da nota fiscal não pode ser negativo";
+    } else if (validadeValor.badInput || validadeValor.stepMismatch) {
+      camposComErro.valorTotalNotaFiscal = "Informe um valor com até duas casas decimais.";
     }
 
     setCamposInvalidos(camposComErro);
-    return erros;
+    return camposComErro;
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    setMensagens(removerErros);
 
-    const erros = validarCadastro();
-    if (erros.length > 0) {
-      erros.forEach((erro) => {
-        mostrarMensagem(erro, "erro");
-      });
+    const camposComErro = validarCadastro(e.currentTarget.elements.valorTotalNotaFiscal.validity);
+    if (Object.keys(camposComErro).length > 0) {
+      mostrarMensagem(consolidarErros(camposComErro), "erro");
 
       if (!entrada.fornecedorId.trim()) {
         fornecedorSelectRef.current?.focus();
@@ -139,8 +135,10 @@ const CadastroEntrada = () => {
       }, 700);
     } catch (error) {
       const mensagemPadrao = "Erro ao cadastrar entrada.";
-      const mensagemErro = error.response?.data?.message || mensagemPadrao;
-      mostrarMensagem(mensagemErro, "erro");
+      const dados = error.response?.data;
+      const erros = errosDaApi(dados);
+      setCamposInvalidos(erros);
+      mostrarMensagem(consolidarErros(erros) || dados?.message || mensagemPadrao, "erro");
       return;
     }
   };
@@ -157,7 +155,7 @@ const CadastroEntrada = () => {
         <p>Registre uma nova compra de produtos para o estoque</p>
       </div>
       <div className="cadastro-card">
-        <form className="cadastro-form" onSubmit={handleSubmit}>
+        <form className="cadastro-form" onSubmit={handleSubmit} noValidate>
           <div className="form-group">
             <label>Fornecedor</label>
             <select
@@ -166,6 +164,8 @@ const CadastroEntrada = () => {
               value={entrada.fornecedorId}
               onChange={handleChange}
               className={camposInvalidos.fornecedorId ? "input-error" : ""}
+              aria-invalid={Boolean(camposInvalidos.fornecedorId)}
+              aria-describedby={camposInvalidos.fornecedorId ? "fornecedorId-erro" : undefined}
             >
               <option value="">Selecione um fornecedor</option>
               {fornecedores.map((fornecedor) => (
@@ -174,6 +174,7 @@ const CadastroEntrada = () => {
                 </option>
               ))}
             </select>
+            <ErroCampo campo="fornecedorId" mensagem={camposInvalidos.fornecedorId} />
           </div>
           <div className="form-group">
             <label>Almoxarifado de Destino</label>
@@ -183,6 +184,8 @@ const CadastroEntrada = () => {
               value={entrada.almoxarifadoId}
               onChange={handleChange}
               className={camposInvalidos.almoxarifadoId ? "input-error" : ""}
+              aria-invalid={Boolean(camposInvalidos.almoxarifadoId)}
+              aria-describedby={camposInvalidos.almoxarifadoId ? "almoxarifadoId-erro" : undefined}
             >
               <option value="">Selecione o almoxarifado</option>
               {almoxarifados.map((almoxarifado) => (
@@ -191,6 +194,7 @@ const CadastroEntrada = () => {
                 </option>
               ))}
             </select>
+            <ErroCampo campo="almoxarifadoId" mensagem={camposInvalidos.almoxarifadoId} />
           </div>
           <div className="form-row">
             <div className="form-group">
@@ -217,7 +221,10 @@ const CadastroEntrada = () => {
                 className={
                   camposInvalidos.valorTotalNotaFiscal ? "input-error" : ""
                 }
+                aria-invalid={Boolean(camposInvalidos.valorTotalNotaFiscal)}
+                aria-describedby={camposInvalidos.valorTotalNotaFiscal ? "valorTotalNotaFiscal-erro" : undefined}
               />
+              <ErroCampo campo="valorTotalNotaFiscal" mensagem={camposInvalidos.valorTotalNotaFiscal} />
             </div>
           </div>
 

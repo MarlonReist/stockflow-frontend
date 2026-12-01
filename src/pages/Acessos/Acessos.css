@@ -1012,6 +1012,13 @@
   display: none;
 }
 
+.acessos-edicao-modal .toast-container:not(:empty) {
+  position: static;
+  max-height: none;
+  margin-bottom: 16px;
+  align-items: stretch;
+}
+
 .acessos-page .acessos-card,
 .acessos-page .acessos-header > div,
 .acessos-page .acessos-card-title > div,

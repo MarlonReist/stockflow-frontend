@@ -1,3 +1,5 @@
+import ErroCampo from "../../../components/ErroCampo";
+import { consolidarErros, errosDaApi, incluirMensagem, removerErros } from "../../../utils/errosFormulario.mjs";
 import React, { useState, useEffect, useRef } from "react";
 import "./Cadastro.css";
 import { cadastrarSaida } from "../../../services/saidaEstoqueService";
@@ -31,10 +33,7 @@ const CadastroSaida = () => {
   const mostrarMensagem = (texto, tipo) => {
     const id = `${Date.now()}-${Math.random()}`;
 
-    setMensagens((mensagensAtuais) => [
-      ...mensagensAtuais,
-      { id, texto, tipo },
-    ]);
+    setMensagens((mensagensAtuais) => incluirMensagem(mensagensAtuais, { id, texto, tipo }));
 
     setTimeout(() => {
       setMensagens((mensagensAtuais) =>
@@ -56,26 +55,23 @@ const CadastroSaida = () => {
   }, []);
 
   const validarCadastro = () => {
-    const erros = [];
     const camposComErro = {};
 
     if (!saida.almoxarifadoId.trim()) {
-      camposComErro.almoxarifadoId = true;
-      erros.push("Almoxarifado é obrigatório");
+      camposComErro.almoxarifadoId = "Almoxarifado é obrigatório";
     }
 
     setCamposInvalidos(camposComErro);
-    return erros;
+    return camposComErro;
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    setMensagens(removerErros);
 
-    const erros = validarCadastro();
-    if (erros.length > 0) {
-      erros.forEach((erro) => {
-        mostrarMensagem(erro, "erro");
-      });
+    const camposComErro = validarCadastro();
+    if (Object.keys(camposComErro).length > 0) {
+      mostrarMensagem(consolidarErros(camposComErro), "erro");
 
       if (!saida.almoxarifadoId.trim()) {
         almoxarifadoSelectRef.current?.focus();
@@ -90,8 +86,10 @@ const CadastroSaida = () => {
       handleClear();
     } catch (error) {
       const mensagemPadrao = "Erro ao cadastrar saida.";
-      const mensagemErro = error.response?.data?.message || mensagemPadrao;
-      mostrarMensagem(mensagemErro, "erro");
+      const dados = error.response?.data;
+      const erros = errosDaApi(dados);
+      setCamposInvalidos(erros);
+      mostrarMensagem(consolidarErros(erros) || dados?.message || mensagemPadrao, "erro");
       return;
     }
   };
@@ -117,6 +115,8 @@ const CadastroSaida = () => {
               value={saida.almoxarifadoId}
               onChange={handleChange}
               className={camposInvalidos.almoxarifadoId ? "input-error" : ""}
+              aria-invalid={Boolean(camposInvalidos.almoxarifadoId)}
+              aria-describedby={camposInvalidos.almoxarifadoId ? "almoxarifadoId-erro" : undefined}
             >
               <option value="">Selecione o almoxarifado</option>
               {almoxarifados.map((almoxarifado) => (
@@ -125,6 +125,7 @@ const CadastroSaida = () => {
                 </option>
               ))}
             </select>
+            <ErroCampo campo="almoxarifadoId" mensagem={camposInvalidos.almoxarifadoId} />
           </div>
           <div className="form-actions">
             <button type="submit">Salvar</button>

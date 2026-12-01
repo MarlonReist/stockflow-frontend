@@ -1,3 +1,5 @@
+import ErroCampo from "../../components/ErroCampo";
+import { consolidarErros, errosDaApi, incluirMensagem, removerErros } from "../../utils/errosFormulario.mjs";
 import React, { useEffect, useRef, useState } from "react";
 import {
   convidarUsuario,
@@ -82,10 +84,7 @@ const Acessos = () => {
   const mostrarMensagem = (texto, tipo) => {
     const id = `${Date.now()}-${Math.random()}`;
 
-    setMensagens((mensagensAtuais) => [
-      ...mensagensAtuais,
-      { id, texto, tipo },
-    ]);
+    setMensagens((mensagensAtuais) => incluirMensagem(mensagensAtuais, { id, texto, tipo }));
 
     setTimeout(() => {
       setMensagens((mensagensAtuais) =>
@@ -431,6 +430,7 @@ const Acessos = () => {
 
   const handleSalvarEdicao = async (event) => {
     event.preventDefault();
+    setMensagens(removerErros);
 
     if (!usuarioEditando) {
       return;
@@ -439,26 +439,19 @@ const Acessos = () => {
     const camposComErro = {};
 
     if (!formEdicao.nome.trim()) {
-      camposComErro.nome = true;
-      mostrarMensagem("Nome é obrigatório.", "erro");
+      camposComErro.nome = "Nome é obrigatório.";
     }
 
     if (!formEdicao.login.trim()) {
-      camposComErro.login = true;
-      mostrarMensagem("Login é obrigatório.", "erro");
+      camposComErro.login = "Login é obrigatório.";
     }
 
     if (formEdicao.login.trim() && !emailValido(formEdicao.login)) {
-      camposComErro.login = true;
-      mostrarMensagem("Informe um e-mail válido.", "erro");
+      camposComErro.login = "Informe um e-mail válido.";
     }
 
     if (formEdicao.perfil === "TECNICO" && !formEdicao.colaboradorId) {
-      camposComErro.colaboradorId = true;
-      mostrarMensagem(
-        "Selecione um colaborador para usuários com perfil Técnico.",
-        "erro",
-      );
+      camposComErro.colaboradorId = "Selecione um colaborador para usuários com perfil Técnico.";
     }
 
     const colaboradorExiste = formEdicao.colaboradorId
@@ -469,8 +462,7 @@ const Acessos = () => {
       : true;
 
     if (!colaboradorExiste) {
-      camposComErro.colaboradorId = true;
-      mostrarMensagem("Selecione um colaborador válido.", "erro");
+      camposComErro.colaboradorId = "Selecione um colaborador válido.";
     }
 
     const colaboradorVinculadoAOutroUsuario = usuarios.some(
@@ -481,16 +473,13 @@ const Acessos = () => {
     );
 
     if (formEdicao.colaboradorId && colaboradorVinculadoAOutroUsuario) {
-      camposComErro.colaboradorId = true;
-      mostrarMensagem(
-        "Este colaborador já está vinculado a outro usuário.",
-        "erro",
-      );
+      camposComErro.colaboradorId = "Este colaborador já está vinculado a outro usuário.";
     }
 
     setCamposEdicaoInvalidos(camposComErro);
 
     if (Object.keys(camposComErro).length > 0) {
+      mostrarMensagem(consolidarErros(camposComErro), "erro");
       if (camposComErro.nome) {
         nomeEdicaoInputRef.current?.focus();
       } else if (camposComErro.login) {
@@ -518,11 +507,10 @@ const Acessos = () => {
       mostrarMensagem("Usuário atualizado com sucesso.", "sucesso");
       await carregarUsuarios();
     } catch (error) {
-      mostrarMensagem(
-        error.response?.data?.message ||
-          "Não foi possível atualizar o usuário.",
-        "erro",
-      );
+      const dados = error.response?.data;
+      const erros = errosDaApi(dados);
+      setCamposEdicaoInvalidos(erros);
+      mostrarMensagem(consolidarErros(erros) || dados?.message || "Não foi possível atualizar o usuário.", "erro");
     } finally {
       setCarregando(false);
     }
@@ -549,49 +537,42 @@ const Acessos = () => {
 
   const handleSubmit = async (event) => {
     event.preventDefault();
+    setMensagens(removerErros);
 
     setConviteGerado(null);
     const camposComErro = {};
 
     if (!form.nome.trim()) {
-      camposComErro.nome = true;
-      mostrarMensagem("Nome é obrigatório.", "erro");
+      camposComErro.nome = "Nome é obrigatório.";
     }
 
     if (!form.login.trim()) {
-      camposComErro.login = true;
-      mostrarMensagem("Login é obrigatório.", "erro");
+      camposComErro.login = "Login é obrigatório.";
     }
 
     if (form.login.trim() && !emailValido(form.login)) {
-      camposComErro.login = true;
-      mostrarMensagem("Informe um e-mail válido.", "erro");
+      camposComErro.login = "Informe um e-mail válido.";
     }
 
     if (!form.perfil) {
-      camposComErro.perfil = true;
-      mostrarMensagem("Perfil é obrigatório.", "erro");
+      camposComErro.perfil = "Perfil é obrigatório.";
     }
 
     if (form.perfil === "TECNICO" && !form.colaboradorId) {
-      camposComErro.colaboradorId = true;
-      mostrarMensagem(
-        "Selecione um colaborador para usuários com perfil Técnico.",
-        "erro",
-      );
+      camposComErro.colaboradorId = "Selecione um colaborador para usuários com perfil Técnico.";
     } else if (
       form.colaboradorId &&
       !colaboradoresDisponiveis.some(
         (colaborador) => Number(colaborador.id) === Number(form.colaboradorId),
       )
     ) {
-      camposComErro.colaboradorId = true;
-      mostrarMensagem("Selecione um colaborador disponível.", "erro");
+      camposComErro.colaboradorId = "Selecione um colaborador disponível.";
     }
 
     setCamposInvalidos(camposComErro);
 
     if (Object.keys(camposComErro).length > 0) {
+      mostrarMensagem(consolidarErros(camposComErro), "erro");
       if (camposComErro.nome) {
         nomeInputRef.current?.focus();
       } else if (camposComErro.login) {
@@ -602,16 +583,6 @@ const Acessos = () => {
         colaboradorIdInputRef.current?.focus();
       }
 
-      return;
-    }
-
-    if (!form.nome.trim()) {
-      mostrarMensagem("Nome é obrigatório.", "erro");
-      return;
-    }
-
-    if (!form.login.trim()) {
-      mostrarMensagem("Login é obrigatório.", "erro");
       return;
     }
 
@@ -639,10 +610,10 @@ const Acessos = () => {
 
       carregarUsuarios();
     } catch (error) {
-      const mensagemErro =
-        error.response?.data?.message || "Erro ao gerar convite.";
-
-      mostrarMensagem(mensagemErro, "erro");
+      const dados = error.response?.data;
+      const erros = errosDaApi(dados);
+      setCamposInvalidos(erros);
+      mostrarMensagem(consolidarErros(erros) || dados?.message || "Erro ao gerar convite.", "erro");
     } finally {
       setCarregando(false);
     }
@@ -795,6 +766,19 @@ const Acessos = () => {
     }
   };
 
+  const notificacoes = (
+    <div className="toast-container" role="status" aria-live="polite">
+      {mensagens.map((mensagem) => (
+        <div
+          key={mensagem.id}
+          className={`form-message form-message-${mensagem.tipo}`}
+        >
+          {mensagem.texto}
+        </div>
+      ))}
+    </div>
+  );
+
   return (
     <div className="acessos-page">
       <div className="acessos-header">
@@ -808,16 +792,7 @@ const Acessos = () => {
         </div>
       </div>
 
-      <div className="toast-container" role="status" aria-live="polite">
-        {mensagens.map((mensagem) => (
-          <div
-            key={mensagem.id}
-            className={`form-message form-message-${mensagem.tipo}`}
-          >
-            {mensagem.texto}
-          </div>
-        ))}
-      </div>
+      {!usuarioEditando && notificacoes}
       <div className="acessos-card acessos-invite-card">
         <div className="acessos-card-title">
           <FiUserPlus />
@@ -844,7 +819,10 @@ const Acessos = () => {
               onChange={handleChange}
               placeholder="Digite o nome completo"
               className={camposInvalidos.nome ? "input-error" : ""}
+              aria-invalid={Boolean(camposInvalidos.nome)}
+              aria-describedby={camposInvalidos.nome ? "nome-erro" : undefined}
             />
+            <ErroCampo campo="nome" mensagem={camposInvalidos.nome} />
           </div>
 
           <div className="form-group">
@@ -857,7 +835,10 @@ const Acessos = () => {
               onChange={handleChange}
               placeholder="Digite o login ou e-mail"
               className={camposInvalidos.login ? "input-error" : ""}
+              aria-invalid={Boolean(camposInvalidos.login)}
+              aria-describedby={camposInvalidos.login ? "login-erro" : undefined}
             />
+            <ErroCampo campo="login" mensagem={camposInvalidos.login} />
           </div>
 
           <div className="form-group">
@@ -868,11 +849,14 @@ const Acessos = () => {
               value={form.perfil}
               onChange={handleChange}
               className={camposInvalidos.perfil ? "input-error" : ""}
+              aria-invalid={Boolean(camposInvalidos.perfil)}
+              aria-describedby={camposInvalidos.perfil ? "perfil-erro" : undefined}
             >
               <option value="USUARIO">Usuário</option>
               <option value="ADMIN">Administrador</option>
               <option value="TECNICO">Técnico</option>
             </select>
+            <ErroCampo campo="perfil" mensagem={camposInvalidos.perfil} />
           </div>
           <div className="form-group acessos-colaborador-group">
             <label htmlFor="convite-colaborador-id">
@@ -890,6 +874,7 @@ const Acessos = () => {
                 onChange={handleColaboradorIdChange}
                 className={camposInvalidos.colaboradorId ? "input-error" : ""}
                 aria-invalid={Boolean(camposInvalidos.colaboradorId)}
+                aria-describedby={camposInvalidos.colaboradorId ? "colaboradorId-erro" : undefined}
                 aria-required={form.perfil === "TECNICO"}
                 disabled={carregando}
               />
@@ -918,6 +903,7 @@ const Acessos = () => {
                 <FiSearch />
               </button>
             </div>
+            <ErroCampo campo="colaboradorId" mensagem={camposInvalidos.colaboradorId} />
           </div>
           <div className="acessos-form-actions">
             <button type="submit" disabled={carregando}>
@@ -1317,6 +1303,8 @@ const Acessos = () => {
                   </button>
                 </div>
 
+                {notificacoes}
+
                 <form
                   className="acessos-edicao-form"
                   onSubmit={handleSalvarEdicao}
@@ -1331,7 +1319,10 @@ const Acessos = () => {
                       className={
                         camposEdicaoInvalidos.nome ? "input-error" : ""
                       }
+                      aria-invalid={Boolean(camposEdicaoInvalidos.nome)}
+                      aria-describedby={camposEdicaoInvalidos.nome ? "edicao-nome-erro" : undefined}
                     />
+                    <ErroCampo campo="edicao-nome" mensagem={camposEdicaoInvalidos.nome} />
                   </label>
 
                   <label>
@@ -1344,7 +1335,10 @@ const Acessos = () => {
                       className={
                         camposEdicaoInvalidos.login ? "input-error" : ""
                       }
+                      aria-invalid={Boolean(camposEdicaoInvalidos.login)}
+                      aria-describedby={camposEdicaoInvalidos.login ? "edicao-login-erro" : undefined}
                     />
+                    <ErroCampo campo="edicao-login" mensagem={camposEdicaoInvalidos.login} />
                   </label>
 
                   <label>
@@ -1380,6 +1374,8 @@ const Acessos = () => {
                             ? "input-error"
                             : ""
                         }
+                        aria-invalid={Boolean(camposEdicaoInvalidos.colaboradorId)}
+                        aria-describedby={camposEdicaoInvalidos.colaboradorId ? "edicao-colaboradorId-erro" : undefined}
                       />
 
                       <input
@@ -1397,6 +1393,7 @@ const Acessos = () => {
                         <FiSearch />
                       </button>
                     </div>
+                    <ErroCampo campo="edicao-colaboradorId" mensagem={camposEdicaoInvalidos.colaboradorId} />
                   </div>
 
                   <div className="acessos-edicao-actions">

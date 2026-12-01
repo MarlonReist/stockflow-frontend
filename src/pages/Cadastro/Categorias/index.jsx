@@ -1,3 +1,5 @@
+import ErroCampo from "../../../components/ErroCampo";
+import { consolidarErros, errosDaApi, incluirMensagem, removerErros } from "../../../utils/errosFormulario.mjs";
 import React, { useState, useEffect, useRef } from "react";
 import "./Categoria.css";
 import {
@@ -53,10 +55,7 @@ const Categorias = () => {
   const mostrarMensagem = (texto, tipo) => {
     const id = `${Date.now()}-${Math.random()}`;
 
-    setMensagens((mensagensAtuais) => [
-      ...mensagensAtuais,
-      { id, texto, tipo },
-    ]);
+    setMensagens((mensagensAtuais) => incluirMensagem(mensagensAtuais, { id, texto, tipo }));
 
     setTimeout(() => {
       setMensagens((mensagensAtuais) =>
@@ -66,27 +65,24 @@ const Categorias = () => {
   };
 
   const validarCategoria = () => {
-    const erros = [];
     const camposComErro = {};
 
     if (!categoria.nome.trim()) {
-      erros.push("Nome é obrigatório");
-      camposComErro.nome = true;
+      camposComErro.nome = "Nome é obrigatório";
     }
 
     setCamposInvalidos(camposComErro);
 
-    return erros;
+    return camposComErro;
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    setMensagens(removerErros);
 
-    const erros = validarCategoria();
-    if (erros.length > 0) {
-      erros.forEach((erro) => {
-        mostrarMensagem(erro, "erro");
-      });
+    const camposComErro = validarCategoria();
+    if (Object.keys(camposComErro).length > 0) {
+      mostrarMensagem(consolidarErros(camposComErro), "erro");
 
       if (camposInvalidos.nome || !categoria.nome.trim()) {
         nomeInputRef.current?.focus();
@@ -113,8 +109,10 @@ const Categorias = () => {
         ? "Erro ao atualizar categoria."
         : "Erro ao cadastrar categoria.";
 
-      const mensagemErro = error.response?.data?.message || mensagemPadrao;
-      mostrarMensagem(mensagemErro, "erro");
+      const dados = error.response?.data;
+      const erros = errosDaApi(dados);
+      setCamposInvalidos(erros);
+      mostrarMensagem(consolidarErros(erros) || dados?.message || mensagemPadrao, "erro");
       return;
     }
   };
@@ -156,7 +154,10 @@ const Categorias = () => {
               value={categoria.nome}
               onChange={handleChange}
               className={camposInvalidos.nome ? "input-error" : ""}
+              aria-invalid={Boolean(camposInvalidos.nome)}
+              aria-describedby={camposInvalidos.nome ? "nome-erro" : undefined}
             />
+            <ErroCampo campo="nome" mensagem={camposInvalidos.nome} />
           </div>
           <div className="form-actions">
             <button type="submit">{modoEdicao ? "Atualizar" : "Salvar"}</button>

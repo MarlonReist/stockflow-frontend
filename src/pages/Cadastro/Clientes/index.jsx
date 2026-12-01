@@ -1,3 +1,5 @@
+import ErroCampo from "../../../components/ErroCampo";
+import { consolidarErros, errosDaApi, incluirMensagem, removerErros } from "../../../utils/errosFormulario.mjs";
 import React, { useEffect, useRef, useState } from "react";
 import "./Clientes.css";
 import {
@@ -146,10 +148,7 @@ const Clientes = () => {
   const mostrarMensagem = (texto, tipo) => {
     const id = `${Date.now()}-${Math.random()}`;
 
-    setMensagens((mensagensAtuais) => [
-      ...mensagensAtuais,
-      { id, texto, tipo },
-    ]);
+    setMensagens((mensagensAtuais) => incluirMensagem(mensagensAtuais, { id, texto, tipo }));
 
     setTimeout(() => {
       setMensagens((mensagensAtuais) =>
@@ -158,17 +157,14 @@ const Clientes = () => {
     }, 3000);
   };
 
-  const validarCliente = () => {
-    const erros = [];
+  const validarCliente = (emailInvalido) => {
     const camposComErro = {};
 
     if (!["FISICA", "JURIDICA"].includes(cliente.tipoPessoa)) {
-      erros.push("Selecione um tipo de pessoa válido");
-      camposComErro.tipoPessoa = true;
+      camposComErro.tipoPessoa = "Selecione um tipo de pessoa válido";
     }
     if (!cliente.nome.trim()) {
-      erros.push("Nome é obrigatório");
-      camposComErro.nome = true;
+      camposComErro.nome = "Nome é obrigatório";
     }
     if (!camposComErro.tipoPessoa) {
       const campo = cliente.tipoPessoa === "FISICA" ? "cpf" : "cnpj";
@@ -178,41 +174,38 @@ const Clientes = () => {
       }
     }
     if (!cliente.telefone.trim()) {
-      erros.push("Telefone é obrigatório");
-      camposComErro.telefone = true;
+      camposComErro.telefone = "Telefone é obrigatório";
     }
     if (
       cliente.tipoPessoa === "JURIDICA" &&
       !cliente.responsavelContato.trim()
     ) {
-      erros.push("Responsável pelo contato é obrigatório");
-      camposComErro.responsavelContato = true;
+      camposComErro.responsavelContato = "Responsável pelo contato é obrigatório";
     }
     if (!cliente.email.trim()) {
-      erros.push("Email é obrigatório");
-      camposComErro.email = true;
+      camposComErro.email = "Email é obrigatório";
+    } else if (emailInvalido) {
+      camposComErro.email = "Informe um e-mail válido.";
     }
     if (consultaEndereco.endereco) {
       const invalidos = errosEndereco(consultaEndereco.endereco);
       if (Object.keys(invalidos).length) {
-        erros.push("Confira os campos do endereço");
         camposComErro.endereco = invalidos;
       }
     }
 
     setCamposInvalidos(camposComErro);
 
-    return { erros, camposComErro };
+    return camposComErro;
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    setMensagens(removerErros);
 
-    const { erros, camposComErro } = validarCliente();
-    if (erros.length > 0 || camposComErro.cpf || camposComErro.cnpj) {
-      erros.forEach((erro) => {
-        mostrarMensagem(erro, "erro");
-      });
+    const camposComErro = validarCliente(e.currentTarget.elements.email.validity.typeMismatch);
+    if (Object.keys(camposComErro).length > 0) {
+      mostrarMensagem(consolidarErros(camposComErro), "erro");
 
       if (!["FISICA", "JURIDICA"].includes(cliente.tipoPessoa)) {
         tipoPessoaInputRef.current?.focus();
@@ -272,17 +265,14 @@ const Clientes = () => {
         ? "Erro ao atualizar cliente."
         : "Erro ao cadastrar cliente.";
 
-      const { campo, message } = error.response?.data ?? {};
-      const mensagemErro = message || mensagemPadrao;
+      const dados = error.response?.data;
+      const erros = errosDaApi(dados);
+      setCamposInvalidos(erros);
+      const campo = dados?.campo;
       if (campo === "cpf" || campo === "cnpj") {
-        setCamposInvalidos((camposAtuais) => ({
-          ...camposAtuais,
-          [campo]: mensagemErro,
-        }));
         (campo === "cpf" ? cpfInputRef : cnpjInputRef).current?.focus();
-        return;
       }
-      mostrarMensagem(mensagemErro, "erro");
+      mostrarMensagem(consolidarErros(erros) || dados?.message || mensagemPadrao, "erro");
       return;
     }
   };
@@ -314,7 +304,7 @@ const Clientes = () => {
         ))}
       </div>
       <div className="clientes-card cadastro-base-card">
-        <form className="clientes-form" onSubmit={handleSubmit}>
+        <form className="clientes-form" onSubmit={handleSubmit} noValidate>
           <div className="form-group">
             <label htmlFor="tipoPessoa">Tipo de Pessoa</label>
             <select
@@ -324,10 +314,13 @@ const Clientes = () => {
               value={cliente.tipoPessoa}
               onChange={handleTipoPessoaChange}
               className={camposInvalidos.tipoPessoa ? "input-error" : ""}
+              aria-invalid={Boolean(camposInvalidos.tipoPessoa)}
+              aria-describedby={camposInvalidos.tipoPessoa ? "tipoPessoa-erro" : undefined}
             >
               <option value="FISICA">Pessoa Física</option>
               <option value="JURIDICA">Pessoa Jurídica</option>
             </select>
+            <ErroCampo campo="tipoPessoa" mensagem={camposInvalidos.tipoPessoa} />
           </div>
           <div className="form-group">
             <label>
@@ -345,7 +338,10 @@ const Clientes = () => {
               value={cliente.nome}
               onChange={handleChange}
               className={camposInvalidos.nome ? "input-error" : ""}
+              aria-invalid={Boolean(camposInvalidos.nome)}
+              aria-describedby={camposInvalidos.nome ? "nome-erro" : undefined}
             />
+            <ErroCampo campo="nome" mensagem={camposInvalidos.nome} />
           </div>
           <div className="form-row">
             {cliente.tipoPessoa === "FISICA" ? (
@@ -414,7 +410,10 @@ const Clientes = () => {
                   }
                 }}
                 className={camposInvalidos.telefone ? "input-error" : ""}
+                aria-invalid={Boolean(camposInvalidos.telefone)}
+                aria-describedby={camposInvalidos.telefone ? "telefone-erro" : undefined}
               />
+              <ErroCampo campo="telefone" mensagem={camposInvalidos.telefone} />
             </div>
           </div>
           {cliente.tipoPessoa === "JURIDICA" && (
@@ -433,7 +432,10 @@ const Clientes = () => {
                 className={
                   camposInvalidos.responsavelContato ? "input-error" : ""
                 }
+                aria-invalid={Boolean(camposInvalidos.responsavelContato)}
+                aria-describedby={camposInvalidos.responsavelContato ? "responsavelContato-erro" : undefined}
               />
+              <ErroCampo campo="responsavelContato" mensagem={camposInvalidos.responsavelContato} />
             </div>
           )}
           <div className="form-group">
@@ -446,7 +448,10 @@ const Clientes = () => {
               value={cliente.email}
               onChange={handleChange}
               className={camposInvalidos.email ? "input-error" : ""}
+              aria-invalid={Boolean(camposInvalidos.email)}
+              aria-describedby={camposInvalidos.email ? "email-erro" : undefined}
             />
+            <ErroCampo campo="email" mensagem={camposInvalidos.email} />
           </div>
           {consultaEndereco.endereco ? (
             <>

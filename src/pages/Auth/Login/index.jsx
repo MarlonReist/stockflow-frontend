@@ -2,6 +2,8 @@ import React, { useRef, useState } from "react";
 import { FiEye, FiEyeOff } from "react-icons/fi";
 import { useNavigate } from "react-router-dom";
 import { esqueciSenha, login } from "../../../services/authService";
+import ErroCampo from "../../../components/ErroCampo";
+import { erroEmailRecuperacao } from "../../../utils/emailRecuperacao.mjs";
 import "./Login.css";
 
 const Login = () => {
@@ -14,9 +16,7 @@ const Login = () => {
   const [carregando, setCarregando] = useState(false);
   const [mostrarSenha, setMostrarSenha] = useState(false);
   const [camposInvalidos, setCamposInvalidos] = useState({});
-  const [camposRecuperacaoInvalidos, setCamposRecuperacaoInvalidos] = useState(
-    {},
-  );
+  const [erroCampoRecuperacao, setErroCampoRecuperacao] = useState("");
   const loginInputRef = useRef(null);
   const senhaInputRef = useRef(null);
   const loginRecuperacaoInputRef = useRef(null);
@@ -105,6 +105,7 @@ const Login = () => {
     setLoginRecuperacao(form.login);
     setMensagemRecuperacao("");
     setErroRecuperacao("");
+    setErroCampoRecuperacao("");
     setModalRecuperacaoAberto(true);
   };
 
@@ -113,19 +114,21 @@ const Login = () => {
     setLoginRecuperacao("");
     setMensagemRecuperacao("");
     setErroRecuperacao("");
-    setCamposRecuperacaoInvalidos({});
+    setErroCampoRecuperacao("");
   };
 
   const handleRecuperarSenha = async (event) => {
     event.preventDefault();
+    if (enviandoRecuperacao) return;
 
     setErroRecuperacao("");
     setMensagemRecuperacao("");
-    setCamposRecuperacaoInvalidos({});
+    const login = loginRecuperacao.trim();
+    const erroEmail = erroEmailRecuperacao(login);
+    setErroCampoRecuperacao(erroEmail);
 
-    if (!loginRecuperacao) {
-      setCamposRecuperacaoInvalidos({ login: true });
-      setErroRecuperacao("Informe o login para recuperar a senha.");
+    if (erroEmail) {
+      setErroRecuperacao(erroEmail);
       loginRecuperacaoInputRef.current?.focus();
       return;
     }
@@ -133,17 +136,19 @@ const Login = () => {
     try {
       setEnviandoRecuperacao(true);
 
-      const response = await esqueciSenha({
-        login: loginRecuperacao,
-      });
+      const response = await esqueciSenha({ login });
 
       setMensagemRecuperacao(
         response.data.mensagem ||
-          "Se o login informado existir e estiver ativo, a recuperação de senha será enviada por e-mail.",
+          "Se o e-mail informado estiver associado a uma conta ativa, você receberá o link de recuperação.",
       );
-      
     } catch (error) {
-      setErroRecuperacao("Erro ao solicitar recuperação de senha.");
+      const erroEmailApi = error.response?.data?.erros?.login;
+      if (erroEmailApi) {
+        setErroCampoRecuperacao(erroEmailApi);
+        loginRecuperacaoInputRef.current?.focus();
+      }
+      setErroRecuperacao(erroEmailApi || "Erro ao solicitar recuperação de senha.");
     } finally {
       setEnviandoRecuperacao(false);
     }
@@ -157,7 +162,7 @@ const Login = () => {
           <p>Acesse sua conta para gerenciar o estoque.</p>
         </div>
 
-        {erro && (
+        {erro && !modalRecuperacaoAberto && (
           <div className="login-message login-message-error">{erro}</div>
         )}
 
@@ -217,11 +222,11 @@ const Login = () => {
           <div className="login-modal">
             <div className="login-modal-header">
               <h2>Recuperar senha</h2>
-              <p>Informe seu login para gerar um link de redefinição.</p>
+              <p>Informe seu e-mail para receber um link de redefinição.</p>
             </div>
 
             {erroRecuperacao && (
-              <div className="login-message login-message-error">
+              <div className="login-message login-message-error" role="alert">
                 {erroRecuperacao}
               </div>
             )}
@@ -232,28 +237,27 @@ const Login = () => {
               </div>
             )}
 
-            <form className="login-modal-form" onSubmit={handleRecuperarSenha}>
+            <form className="login-modal-form" onSubmit={handleRecuperarSenha} noValidate>
               <label>
-                Login
+                E-mail
                 <input
                   ref={loginRecuperacaoInputRef}
-                  type="text"
+                  type="email"
+                  name="login"
+                  autoComplete="email"
+                  required
                   value={loginRecuperacao}
                   onChange={(event) => {
                     setLoginRecuperacao(event.target.value);
-
-                    if (camposRecuperacaoInvalidos.login) {
-                      setCamposRecuperacaoInvalidos((camposAtuais) => ({
-                        ...camposAtuais,
-                        login: false,
-                      }));
-                    }
+                    setErroCampoRecuperacao("");
+                    setErroRecuperacao("");
                   }}
-                  placeholder="Digite seu login"
-                  className={
-                    camposRecuperacaoInvalidos.login ? "input-error" : ""
-                  }
+                  placeholder="Digite seu e-mail"
+                  className={erroCampoRecuperacao ? "input-error" : ""}
+                  aria-invalid={Boolean(erroCampoRecuperacao)}
+                  aria-describedby={erroCampoRecuperacao ? "recuperacao-email-erro" : undefined}
                 />
+                <ErroCampo campo="recuperacao-email" mensagem={erroCampoRecuperacao} />
               </label>
 
               <div className="login-modal-actions">

@@ -1,3 +1,5 @@
+import ErroCampo from "../../../components/ErroCampo";
+import { consolidarErros, errosDaApi, incluirMensagem, removerErros } from "../../../utils/errosFormulario.mjs";
 import React, { useState, useEffect, useRef } from "react";
 import "./Fornecedor.css";
 import {
@@ -76,10 +78,7 @@ const Fornecedor = () => {
   const mostrarMensagem = (texto, tipo) => {
     const id = `${Date.now()}-${Math.random()}`;
 
-    setMensagens((mensagensAtuais) => [
-      ...mensagensAtuais,
-      { id, texto, tipo },
-    ]);
+    setMensagens((mensagensAtuais) => incluirMensagem(mensagensAtuais, { id, texto, tipo }));
 
     setTimeout(() => {
       setMensagens((mensagensAtuais) =>
@@ -89,12 +88,10 @@ const Fornecedor = () => {
   };
 
   const validarFornecedor = () => {
-    const erros = [];
     const camposComErro = {};
 
     if (!fornecedor.nome.trim()) {
-      erros.push("Nome é obrigatório");
-      camposComErro.nome = true;
+      camposComErro.nome = "Nome é obrigatório";
     }
     const documentoInvalido = erroDocumento("cnpj", fornecedor.cnpj);
     if (documentoInvalido) {
@@ -103,21 +100,20 @@ const Fornecedor = () => {
 
     setCamposInvalidos(camposComErro);
 
-    return { erros, documentoInvalido };
+    return camposComErro;
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    setMensagens(removerErros);
 
-    const { erros, documentoInvalido } = validarFornecedor();
-    if (erros.length > 0 || documentoInvalido) {
-      erros.forEach((erro) => {
-        mostrarMensagem(erro, "erro");
-      });
+    const camposComErro = validarFornecedor();
+    if (Object.keys(camposComErro).length > 0) {
+      mostrarMensagem(consolidarErros(camposComErro), "erro");
 
       if (!fornecedor.nome.trim()) {
         nomeInputRef.current?.focus();
-      } else if (documentoInvalido) {
+      } else if (camposComErro.cnpj) {
         cnpjInputRef.current?.focus();
       }
 
@@ -142,17 +138,14 @@ const Fornecedor = () => {
         ? "Erro ao atualizar fornecedor."
         : "Erro ao cadastrar fornecedor.";
 
-      const { campo, message } = error.response?.data ?? {};
-      const mensagemErro = message || mensagemPadrao;
+      const dados = error.response?.data;
+      const erros = errosDaApi(dados);
+      setCamposInvalidos(erros);
+      const campo = dados?.campo;
       if (campo === "cnpj") {
-        setCamposInvalidos((camposAtuais) => ({
-          ...camposAtuais,
-          cnpj: mensagemErro,
-        }));
         cnpjInputRef.current?.focus();
-        return;
       }
-      mostrarMensagem(mensagemErro, "erro");
+      mostrarMensagem(consolidarErros(erros) || dados?.message || mensagemPadrao, "erro");
       return;
     }
   };
@@ -195,7 +188,10 @@ const Fornecedor = () => {
               value={fornecedor.nome}
               onChange={handleChange}
               className={camposInvalidos.nome ? "input-error" : ""}
+              aria-invalid={Boolean(camposInvalidos.nome)}
+              aria-describedby={camposInvalidos.nome ? "nome-erro" : undefined}
             />
+            <ErroCampo campo="nome" mensagem={camposInvalidos.nome} />
           </div>
           <div className="form-group">
             <label htmlFor="cnpj">CNPJ</label>

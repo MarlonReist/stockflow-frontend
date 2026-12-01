@@ -1,3 +1,5 @@
+import ErroCampo from "../../../components/ErroCampo";
+import { consolidarErros, errosDaApi, incluirMensagem, removerErros } from "../../../utils/errosFormulario.mjs";
 import React, { useState, useEffect, useRef } from "react";
 import "./Produto.css";
 import {
@@ -87,10 +89,7 @@ const Produto = () => {
   const mostrarMensagem = (texto, tipo) => {
     const id = `${Date.now()}-${Math.random()}`;
 
-    setMensagens((mensagensAtuais) => [
-      ...mensagensAtuais,
-      { id, texto, tipo },
-    ]);
+    setMensagens((mensagensAtuais) => incluirMensagem(mensagensAtuais, { id, texto, tipo }));
 
     setTimeout(() => {
       setMensagens((mensagensAtuais) =>
@@ -111,34 +110,33 @@ const Produto = () => {
     buscarCategorias();
   }, []);
 
-  const validarProduto = () => {
-    const erros = [];
+  const validarProduto = (validadeEstoque) => {
     const camposComErro = {};
 
     if (!produto.nome.trim()) {
-      erros.push("Nome é obrigatório");
-      camposComErro.nome = true;
+      camposComErro.nome = "Nome é obrigatório";
     }
     if (!produto.preco.trim()) {
-      erros.push("Preço é obrigatório");
-      camposComErro.preco = true;
+      camposComErro.preco = "Preço é obrigatório";
     }
     if (!produto.categoriaId.trim()) {
-      erros.push("Categoria é obrigatório");
-      camposComErro.categoriaId = true;
+      camposComErro.categoriaId = "Categoria é obrigatório";
     }
     if (!produto.unidadeMedida.trim()) {
-      erros.push("Unidade de Medida é obrigatório");
-      camposComErro.unidadeMedida = true;
+      camposComErro.unidadeMedida = "Unidade de Medida é obrigatório";
+    }
+    if (validadeEstoque.badInput || validadeEstoque.rangeUnderflow || validadeEstoque.stepMismatch) {
+      camposComErro.estoqueMinimo = "Informe um estoque mínimo inteiro e maior ou igual a zero.";
     }
 
     setCamposInvalidos(camposComErro);
 
-    return erros;
+    return camposComErro;
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    setMensagens(removerErros);
 
     const produtoParaEnviar = {
       ...produto,
@@ -147,11 +145,9 @@ const Produto = () => {
         produto.estoqueMinimo === "" ? null : Number(produto.estoqueMinimo),
     };
 
-    const erros = validarProduto();
-    if (erros.length > 0) {
-      erros.forEach((erro) => {
-        mostrarMensagem(erro, "erro");
-      });
+    const camposComErro = validarProduto(e.currentTarget.elements.estoqueMinimo.validity);
+    if (Object.keys(camposComErro).length > 0) {
+      mostrarMensagem(consolidarErros(camposComErro), "erro");
 
       if (!produto.nome.trim()) {
         nomeInputRef.current?.focus();
@@ -161,6 +157,8 @@ const Produto = () => {
         categoriaSelectRef.current?.focus();
       } else if (!produto.unidadeMedida.trim()) {
         unidadeMedidaSelectRef.current?.focus();
+      } else if (camposComErro.estoqueMinimo) {
+        e.currentTarget.elements.estoqueMinimo.focus();
       }
 
       return;
@@ -184,8 +182,10 @@ const Produto = () => {
         ? "Erro ao atualizar produto."
         : "Erro ao cadastrar produto.";
 
-      const mensagemErro = error.response?.data?.message || mensagemPadrao;
-      mostrarMensagem(mensagemErro, "erro");
+      const dados = error.response?.data;
+      const erros = errosDaApi(dados);
+      setCamposInvalidos(erros);
+      mostrarMensagem(consolidarErros(erros) || dados?.message || mensagemPadrao, "erro");
       return;
     }
   };
@@ -216,7 +216,7 @@ const Produto = () => {
         ))}
       </div>
       <div className="produto-card cadastro-base-card">
-        <form className="produto-form" onSubmit={handleSubmit}>
+        <form className="produto-form" onSubmit={handleSubmit} noValidate>
           <div className="form-group">
             <label>Nome</label>
             <input
@@ -227,7 +227,10 @@ const Produto = () => {
               value={produto.nome}
               onChange={handleChange}
               className={camposInvalidos.nome ? "input-error" : ""}
+              aria-invalid={Boolean(camposInvalidos.nome)}
+              aria-describedby={camposInvalidos.nome ? "nome-erro" : undefined}
             />
+            <ErroCampo campo="nome" mensagem={camposInvalidos.nome} />
           </div>
           <div className="form-row">
             <div className="form-group">
@@ -245,7 +248,10 @@ const Produto = () => {
                 value={produto.preco}
                 onAccept={(value) => handleMaskedChange("preco", value)}
                 className={camposInvalidos.preco ? "input-error" : ""}
+                aria-invalid={Boolean(camposInvalidos.preco)}
+                aria-describedby={camposInvalidos.preco ? "preco-erro" : undefined}
               />
+              <ErroCampo campo="preco" mensagem={camposInvalidos.preco} />
             </div>
             <div className="form-group">
               <label htmlFor="estoqueMinimo">Estoque mínimo</label>
@@ -258,8 +264,15 @@ const Produto = () => {
                 placeholder="Opcional"
                 value={produto.estoqueMinimo}
                 onChange={handleChange}
+                className={camposInvalidos.estoqueMinimo ? "input-error" : ""}
+                aria-invalid={Boolean(camposInvalidos.estoqueMinimo)}
+                aria-describedby={camposInvalidos.estoqueMinimo ? "estoqueMinimo-erro" : undefined}
               />
-              <small>Deixe em branco para não monitorar estoque mínimo.</small>
+              {camposInvalidos.estoqueMinimo ? (
+                <ErroCampo campo="estoqueMinimo" mensagem={camposInvalidos.estoqueMinimo} />
+              ) : (
+                <small>Deixe em branco para não monitorar estoque mínimo.</small>
+              )}
             </div>
             <div className="form-group">
               <label>Categoria</label>
@@ -269,6 +282,8 @@ const Produto = () => {
                 value={produto.categoriaId}
                 onChange={handleChange}
                 className={camposInvalidos.categoriaId ? "input-error" : ""}
+                aria-invalid={Boolean(camposInvalidos.categoriaId)}
+                aria-describedby={camposInvalidos.categoriaId ? "categoriaId-erro" : undefined}
               >
                 <option value="">Selecione uma categoria</option>
                 {categorias.map((categoria) => (
@@ -277,6 +292,7 @@ const Produto = () => {
                   </option>
                 ))}
               </select>
+              <ErroCampo campo="categoriaId" mensagem={camposInvalidos.categoriaId} />
             </div>
           </div>
           <div className="form-group">
@@ -287,11 +303,14 @@ const Produto = () => {
               value={produto.unidadeMedida}
               onChange={handleChange}
               className={camposInvalidos.unidadeMedida ? "input-error" : ""}
+              aria-invalid={Boolean(camposInvalidos.unidadeMedida)}
+              aria-describedby={camposInvalidos.unidadeMedida ? "unidadeMedida-erro" : undefined}
             >
               <option value=""> Selecione uma unidade</option>
               <option value="UNIDADES">Unidades</option>
               <option value="METRO">Metro</option>
             </select>
+            <ErroCampo campo="unidadeMedida" mensagem={camposInvalidos.unidadeMedida} />
           </div>
           <div className="form-actions">
             <button type="submit">{modoEdicao ? "Atualizar" : "Salvar"}</button>
