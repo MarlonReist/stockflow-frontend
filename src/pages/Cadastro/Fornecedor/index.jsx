@@ -8,6 +8,8 @@ import {
 import { useNavigate, useParams } from "react-router-dom";
 import { IMaskInput } from "react-imask";
 import { erroDocumento, mascaraCnpj } from "../../../utils/documentos.mjs";
+import { dadosFornecedorCnpj } from "../../../utils/consultaCnpj.mjs";
+import useConsultaCnpj from "../../../utils/useConsultaCnpj";
 
 const fornecedorInicial = {
   nome: "",
@@ -15,11 +17,13 @@ const fornecedorInicial = {
 };
 
 const Fornecedor = () => {
-  const [fornecedor, setFornecedor] = useState({ ...fornecedorInicial });
+  const [dadosFornecedor, setFornecedor] = useState({ ...fornecedorInicial });
   const [mensagens, setMensagens] = useState([]);
   const [camposInvalidos, setCamposInvalidos] = useState({});
   const navigate = useNavigate();
   const { id } = useParams();
+  const consultaCnpj = useConsultaCnpj(id, dadosFornecedorCnpj);
+  const fornecedor = consultaCnpj.preencher(dadosFornecedor);
   const modoEdicao = Boolean(id);
   const nomeInputRef = useRef(null);
   const cnpjInputRef = useRef(null);
@@ -44,7 +48,8 @@ const Fornecedor = () => {
   const handleChange = (e) => {
     const { name, value } = e.target;
 
-    setFornecedor({ ...fornecedor, [name]: value });
+    consultaCnpj.marcarCampoManual(name);
+    setFornecedor((atual) => ({ ...atual, [name]: value }));
 
     if (camposInvalidos[name]) {
       setCamposInvalidos((camposAtuais) => ({
@@ -153,6 +158,7 @@ const Fornecedor = () => {
   };
 
   const handleClear = () => {
+    consultaCnpj.limparConsulta();
     setFornecedor({ ...fornecedorInicial });
     setCamposInvalidos({});
   };
@@ -200,7 +206,10 @@ const Fornecedor = () => {
               name="cnpj"
               placeholder="00.000.000/0000-00"
               value={fornecedor.cnpj}
-              onAccept={(value) => handleMaskedChange("cnpj", value)}
+              onAccept={(value, _mask, evento) => {
+                handleMaskedChange("cnpj", value);
+                if (evento) consultaCnpj.consultar(value);
+              }}
               className={camposInvalidos.cnpj ? "input-error" : ""}
               aria-invalid={Boolean(camposInvalidos.cnpj)}
               aria-describedby={camposInvalidos.cnpj ? "cnpj-erro" : undefined}
@@ -209,6 +218,9 @@ const Fornecedor = () => {
               <span id="cnpj-erro" className="documento-erro" role="alert">
                 {camposInvalidos.cnpj}
               </span>
+            )}
+            {consultaCnpj.aviso && (
+              <span className="cnpj-consulta-status" role="status">{consultaCnpj.aviso}</span>
             )}
           </div>
           <div className="form-actions">

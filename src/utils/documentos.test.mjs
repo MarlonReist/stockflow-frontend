@@ -10,6 +10,8 @@ const validos = {
     "11.222.333/0001-81",
     "12.ABC.345/01DE-35",
     "12abc34501de35",
+    "E2UFFDSC000135",
+    "E2.UFF.DSC/0001-35",
     "00.000.000/E08G-12",
   ],
 };
@@ -45,6 +47,8 @@ test("máscara de CNPJ aceita letras na base e mantém os verificadores numéric
   assert.equal(mascara.value, "12.ABC.345/01DE-35");
   mascara.resolve("11222333000181");
   assert.equal(mascara.value, "11.222.333/0001-81");
+  mascara.resolve("E2UFFDSC000135");
+  assert.equal(mascara.value, "E2.UFF.DSC/0001-35");
   mascara.resolve("12abc34501deab");
   assert.equal(mascara.isComplete, false);
   assert.equal(erroDocumento("cnpj", mascara.value), "CNPJ inválido");

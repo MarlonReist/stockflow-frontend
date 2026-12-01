@@ -3,6 +3,11 @@
   font-size: 0.875rem;
 }
 
+.cadastro-base-page .cnpj-consulta-status {
+  color: #64748b;
+  font-size: 0.875rem;
+}
+
 .cadastro-base-page .cadastro-base-header,
 .cadastro-base-page .cadastro-base-card,
 .cadastro-base-page form,

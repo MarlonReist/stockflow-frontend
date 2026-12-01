@@ -8,6 +8,10 @@ import {
 import { useNavigate, useParams } from "react-router-dom";
 import { IMaskInput } from "react-imask";
 import { erroDocumento, mascaraCnpj } from "../../../utils/documentos.mjs";
+import { dadosClienteCnpj } from "../../../utils/consultaCnpj.mjs";
+import useConsultaCnpj from "../../../utils/useConsultaCnpj";
+
+const mascarasTelefone = [{ mask: "(00) 0000-0000" }, { mask: "(00) 00000-0000" }];
 
 const clienteInicial = {
   tipoPessoa: "FISICA",
@@ -21,11 +25,13 @@ const clienteInicial = {
 };
 
 const Clientes = () => {
-  const [cliente, setCliente] = useState({ ...clienteInicial });
+  const [dadosCliente, setCliente] = useState({ ...clienteInicial });
   const [mensagens, setMensagens] = useState([]);
   const [camposInvalidos, setCamposInvalidos] = useState({});
   const navigate = useNavigate();
   const { id } = useParams();
+  const consultaCnpj = useConsultaCnpj(id, dadosClienteCnpj);
+  const cliente = consultaCnpj.preencher(dadosCliente);
   const modoEdicao = Boolean(id);
   const tipoPessoaInputRef = useRef(null);
   const nomeInputRef = useRef(null);
@@ -68,6 +74,7 @@ const Clientes = () => {
 
   const handleTipoPessoaChange = (e) => {
     const novoTipo = e.target.value;
+    consultaCnpj.limparConsulta();
 
     setCliente((clienteAtual) => ({
       ...clienteAtual,
@@ -89,7 +96,8 @@ const Clientes = () => {
   const handleChange = (e) => {
     const { name, value } = e.target;
 
-    setCliente({ ...cliente, [name]: value });
+    consultaCnpj.marcarCampoManual(name);
+    setCliente((atual) => ({ ...atual, [name]: value }));
 
     if (camposInvalidos[name]) {
       setCamposInvalidos((camposAtuais) => ({
@@ -252,6 +260,7 @@ const Clientes = () => {
     }
   };
   const handleClear = () => {
+    consultaCnpj.limparConsulta();
     setCliente({ ...clienteInicial });
     setCamposInvalidos({});
   };
@@ -344,7 +353,10 @@ const Clientes = () => {
                   name="cnpj"
                   placeholder="00.000.000/0000-00"
                   value={cliente.cnpj}
-                  onAccept={(value) => handleMaskedChange("cnpj", value)}
+                  onAccept={(value, _mask, evento) => {
+                    handleMaskedChange("cnpj", value);
+                    if (evento) consultaCnpj.consultar(value);
+                  }}
                   className={camposInvalidos.cnpj ? "input-error" : ""}
                   aria-invalid={Boolean(camposInvalidos.cnpj)}
                   aria-describedby={camposInvalidos.cnpj ? "cnpj-erro" : undefined}
@@ -354,17 +366,25 @@ const Clientes = () => {
                     {camposInvalidos.cnpj}
                   </span>
                 )}
+                {consultaCnpj.aviso && (
+                  <span className="cnpj-consulta-status" role="status">{consultaCnpj.aviso}</span>
+                )}
               </div>
             )}
             <div className="form-group">
               <label>Telefone</label>
               <IMaskInput
                 inputRef={telefoneInputRef}
-                mask="(00) 00000-0000"
+                mask={cliente.tipoPessoa === "JURIDICA" ? mascarasTelefone : "(00) 00000-0000"}
                 name="telefone"
                 placeholder="(00) 00000-0000"
                 value={cliente.telefone}
-                onAccept={(value) => handleMaskedChange("telefone", value)}
+                onAccept={(value, _mask, evento) => {
+                  if (evento) consultaCnpj.marcarCampoManual("telefone");
+                  if (evento || cliente.tipoPessoa === "FISICA") {
+                    handleMaskedChange("telefone", value);
+                  }
+                }}
                 className={camposInvalidos.telefone ? "input-error" : ""}
               />
             </div>
