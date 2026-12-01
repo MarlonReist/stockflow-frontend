@@ -1,5 +1,6 @@
+import AvisosFormulario from "../../../components/AvisosFormulario";
 import ErroCampo from "../../../components/ErroCampo";
-import { consolidarErros, errosDaApi, incluirMensagem, removerErros } from "../../../utils/errosFormulario.mjs";
+import { errosDaApi, incluirMensagem, removerErros } from "../../../utils/errosFormulario.mjs";
 import React, { useState, useEffect, useRef } from "react";
 import "./Cadastro.css";
 import { cadastrarEntrada } from "../../../services/entradaEstoqueService";
@@ -30,7 +31,7 @@ const CadastroEntrada = () => {
     const { name, value } = e.target;
     setEntrada({ ...entrada, [name]: value });
 
-    if (camposInvalidos[name]) {
+    if (camposInvalidos[name] && e.target.validity.valid && (name === "valorTotalNotaFiscal" || value.trim())) {
       setCamposInvalidos((camposAtuais) => ({
         ...camposAtuais,
         [name]: false,
@@ -102,7 +103,6 @@ const CadastroEntrada = () => {
 
     const camposComErro = validarCadastro(e.currentTarget.elements.valorTotalNotaFiscal.validity);
     if (Object.keys(camposComErro).length > 0) {
-      mostrarMensagem(consolidarErros(camposComErro), "erro");
 
       if (!entrada.fornecedorId.trim()) {
         fornecedorSelectRef.current?.focus();
@@ -138,7 +138,7 @@ const CadastroEntrada = () => {
       const dados = error.response?.data;
       const erros = errosDaApi(dados);
       setCamposInvalidos(erros);
-      mostrarMensagem(consolidarErros(erros) || dados?.message || mensagemPadrao, "erro");
+      if (Object.keys(erros).length === 0) mostrarMensagem(dados?.message || mensagemPadrao, "erro");
       return;
     }
   };
@@ -262,16 +262,7 @@ const CadastroEntrada = () => {
           </div>
         </form>
       </div>
-      <div className="toast-container">
-        {mensagens.map((mensagem) => (
-          <div
-            key={mensagem.id}
-            className={`form-message form-message-${mensagem.tipo}`}
-          >
-            {mensagem.texto}
-          </div>
-        ))}
-      </div>
+      <AvisosFormulario mensagens={mensagens} campos={camposInvalidos} />
     </div>
   );
 };

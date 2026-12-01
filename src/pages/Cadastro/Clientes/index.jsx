@@ -1,5 +1,6 @@
+import AvisosFormulario from "../../../components/AvisosFormulario";
 import ErroCampo from "../../../components/ErroCampo";
-import { consolidarErros, errosDaApi, incluirMensagem, removerErros } from "../../../utils/errosFormulario.mjs";
+import { errosDaApi, incluirMensagem, removerErros } from "../../../utils/errosFormulario.mjs";
 import React, { useEffect, useRef, useState } from "react";
 import "./Clientes.css";
 import {
@@ -43,6 +44,7 @@ const Clientes = () => {
     id, dadosCliente.enderecoDetalhado,
     cliente.tipoPessoa === "JURIDICA" ? consultaCnpj.endereco : undefined,
     (campos) => {
+      const errosAtualizados = errosEndereco({ ...consultaEndereco.endereco, ...campos });
       setCliente((atual) => ({
         ...atual,
         enderecoDetalhado: { ...atual.enderecoDetalhado, ...campos },
@@ -50,7 +52,7 @@ const Clientes = () => {
       setCamposInvalidos((atuais) => ({
         ...atuais,
         endereco: Object.fromEntries(Object.entries(atuais.endereco ?? {})
-          .filter(([campo]) => !(campo in campos))),
+          .map(([campo, erro]) => [campo, campo in campos ? errosAtualizados[campo] : erro])),
       }));
     },
   );
@@ -123,7 +125,7 @@ const Clientes = () => {
     consultaCnpj.marcarCampoManual(name);
     setCliente((atual) => ({ ...atual, [name]: value }));
 
-    if (camposInvalidos[name]) {
+    if (camposInvalidos[name] && value.trim() && !e.target.validity.typeMismatch) {
       setCamposInvalidos((camposAtuais) => ({
         ...camposAtuais,
         [name]: false,
@@ -137,7 +139,7 @@ const Clientes = () => {
       [name]: value,
     }));
 
-    if (camposInvalidos[name]) {
+    if (camposInvalidos[name] && (name === "cpf" || name === "cnpj" ? !erroDocumento(name, value) : value.trim())) {
       setCamposInvalidos((camposAtuais) => ({
         ...camposAtuais,
         [name]: false,
@@ -205,7 +207,6 @@ const Clientes = () => {
 
     const camposComErro = validarCliente(e.currentTarget.elements.email.validity.typeMismatch);
     if (Object.keys(camposComErro).length > 0) {
-      mostrarMensagem(consolidarErros(camposComErro), "erro");
 
       if (!["FISICA", "JURIDICA"].includes(cliente.tipoPessoa)) {
         tipoPessoaInputRef.current?.focus();
@@ -272,7 +273,7 @@ const Clientes = () => {
       if (campo === "cpf" || campo === "cnpj") {
         (campo === "cpf" ? cpfInputRef : cnpjInputRef).current?.focus();
       }
-      mostrarMensagem(consolidarErros(erros) || dados?.message || mensagemPadrao, "erro");
+      if (Object.keys(erros).length === 0) mostrarMensagem(dados?.message || mensagemPadrao, "erro");
       return;
     }
   };
@@ -293,16 +294,7 @@ const Clientes = () => {
             : "Adicione novos clientes ao sistema"}
         </p>
       </div>
-      <div className="toast-container" role="status" aria-live="polite">
-        {mensagens.map((mensagem) => (
-          <div
-            key={mensagem.id}
-            className={`form-message form-message-${mensagem.tipo}`}
-          >
-            {mensagem.texto}
-          </div>
-        ))}
-      </div>
+      <AvisosFormulario mensagens={mensagens} campos={camposInvalidos} />
       <div className="clientes-card cadastro-base-card">
         <form className="clientes-form" onSubmit={handleSubmit} noValidate>
           <div className="form-group">
@@ -462,6 +454,7 @@ const Clientes = () => {
                   <button type="button" className="cliente-estruturar-endereco" onClick={() => {
                     consultaEndereco.limpar();
                     setCliente((atual) => ({ ...atual, enderecoDetalhado: null }));
+                    setCamposInvalidos((atuais) => ({ ...atuais, endereco: undefined }));
                     setEstruturandoLegado(false);
                   }}>Manter endereço cadastrado</button>
                 </div>

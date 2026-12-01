@@ -1,5 +1,6 @@
+import AvisosFormulario from "../../components/AvisosFormulario";
 import ErroCampo from "../../components/ErroCampo";
-import { consolidarErros, errosDaApi, incluirMensagem, removerErros } from "../../utils/errosFormulario.mjs";
+import { errosDaApi, incluirMensagem, removerErros } from "../../utils/errosFormulario.mjs";
 import React, { useEffect, useRef, useState } from "react";
 import {
   convidarUsuario,
@@ -325,11 +326,13 @@ const Acessos = () => {
         ...atual,
         ...dadosColaborador,
       }));
+      setCamposEdicaoInvalidos((atual) => ({ ...atual, colaboradorId: false }));
     } else {
       setForm((atual) => ({
         ...atual,
         ...dadosColaborador,
       }));
+      setCamposInvalidos((atual) => ({ ...atual, colaboradorId: false }));
     }
 
     setColaboradorSelecionado(colaborador);
@@ -353,7 +356,9 @@ const Acessos = () => {
 
     setCamposInvalidos((atual) => ({
       ...atual,
-      colaboradorId: valor !== "" && !colaborador,
+      colaboradorId: valor && !colaborador
+        ? atual.colaboradorId || true
+        : !valor && form.perfil === "TECNICO" ? atual.colaboradorId : false,
     }));
   };
 
@@ -393,12 +398,12 @@ const Acessos = () => {
       [name]: value,
     }));
 
-    if (camposEdicaoInvalidos[name]) {
-      setCamposEdicaoInvalidos((camposAtuais) => ({
-        ...camposAtuais,
-        [name]: false,
-      }));
-    }
+    const valido = name === "login" ? emailValido(value) : Boolean(value.trim());
+    setCamposEdicaoInvalidos((camposAtuais) => ({
+      ...camposAtuais,
+      ...(camposAtuais[name] && valido && { [name]: false }),
+      ...(name === "perfil" && value !== "TECNICO" && !formEdicao.colaboradorId && { colaboradorId: false }),
+    }));
   };
 
   const handleColaboradorEdicaoIdChange = (event) => {
@@ -424,7 +429,9 @@ const Acessos = () => {
 
     setCamposEdicaoInvalidos((camposAtuais) => ({
       ...camposAtuais,
-      colaboradorId: valor !== "" && !colaborador,
+      colaboradorId: valor && !colaborador
+        ? camposAtuais.colaboradorId || true
+        : !valor && formEdicao.perfil === "TECNICO" ? camposAtuais.colaboradorId : false,
     }));
   };
 
@@ -479,7 +486,6 @@ const Acessos = () => {
     setCamposEdicaoInvalidos(camposComErro);
 
     if (Object.keys(camposComErro).length > 0) {
-      mostrarMensagem(consolidarErros(camposComErro), "erro");
       if (camposComErro.nome) {
         nomeEdicaoInputRef.current?.focus();
       } else if (camposComErro.login) {
@@ -510,7 +516,7 @@ const Acessos = () => {
       const dados = error.response?.data;
       const erros = errosDaApi(dados);
       setCamposEdicaoInvalidos(erros);
-      mostrarMensagem(consolidarErros(erros) || dados?.message || "Não foi possível atualizar o usuário.", "erro");
+      if (Object.keys(erros).length === 0) mostrarMensagem(dados?.message || "Não foi possível atualizar o usuário.", "erro");
     } finally {
       setCarregando(false);
     }
@@ -524,12 +530,12 @@ const Acessos = () => {
       [name]: value,
     }));
 
-    if (camposInvalidos[name]) {
-      setCamposInvalidos((camposAtuais) => ({
-        ...camposAtuais,
-        [name]: false,
-      }));
-    }
+    const valido = name === "login" ? emailValido(value) : Boolean(value.trim());
+    setCamposInvalidos((camposAtuais) => ({
+      ...camposAtuais,
+      ...(camposAtuais[name] && valido && { [name]: false }),
+      ...(name === "perfil" && value !== "TECNICO" && !form.colaboradorId && { colaboradorId: false }),
+    }));
   };
 
   const emailValido = (email) =>
@@ -572,7 +578,6 @@ const Acessos = () => {
     setCamposInvalidos(camposComErro);
 
     if (Object.keys(camposComErro).length > 0) {
-      mostrarMensagem(consolidarErros(camposComErro), "erro");
       if (camposComErro.nome) {
         nomeInputRef.current?.focus();
       } else if (camposComErro.login) {
@@ -613,7 +618,7 @@ const Acessos = () => {
       const dados = error.response?.data;
       const erros = errosDaApi(dados);
       setCamposInvalidos(erros);
-      mostrarMensagem(consolidarErros(erros) || dados?.message || "Erro ao gerar convite.", "erro");
+      if (Object.keys(erros).length === 0) mostrarMensagem(dados?.message || "Erro ao gerar convite.", "erro");
     } finally {
       setCarregando(false);
     }
@@ -767,16 +772,7 @@ const Acessos = () => {
   };
 
   const notificacoes = (
-    <div className="toast-container" role="status" aria-live="polite">
-      {mensagens.map((mensagem) => (
-        <div
-          key={mensagem.id}
-          className={`form-message form-message-${mensagem.tipo}`}
-        >
-          {mensagem.texto}
-        </div>
-      ))}
-    </div>
+    <AvisosFormulario mensagens={mensagens} campos={usuarioEditando ? camposEdicaoInvalidos : camposInvalidos} />
   );
 
   return (

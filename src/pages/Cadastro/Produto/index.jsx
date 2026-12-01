@@ -1,5 +1,6 @@
+import AvisosFormulario from "../../../components/AvisosFormulario";
 import ErroCampo from "../../../components/ErroCampo";
-import { consolidarErros, errosDaApi, incluirMensagem, removerErros } from "../../../utils/errosFormulario.mjs";
+import { errosDaApi, incluirMensagem, removerErros } from "../../../utils/errosFormulario.mjs";
 import React, { useState, useEffect, useRef } from "react";
 import "./Produto.css";
 import {
@@ -18,6 +19,8 @@ const produtoInicial = {
   unidadeMedida: "",
   estoqueMinimo: "",
 };
+
+const normalizarPreco = (valor) => Number(valor.replace(/\./g, "").replace(",", "."));
 
 const Produto = () => {
   const [produto, setProduto] = useState({ ...produtoInicial });
@@ -64,7 +67,7 @@ const Produto = () => {
 
     setProduto({ ...produto, [name]: value });
 
-    if (camposInvalidos[name]) {
+    if (camposInvalidos[name] && (name === "estoqueMinimo" ? e.target.validity.valid : value.trim())) {
       setCamposInvalidos((camposAtuais) => ({
         ...camposAtuais,
         [name]: false,
@@ -78,7 +81,7 @@ const Produto = () => {
       [name]: value,
     }));
 
-    if (camposInvalidos[name]) {
+    if (camposInvalidos[name] && normalizarPreco(value) > 0) {
       setCamposInvalidos((camposAtuais) => ({
         ...camposAtuais,
         [name]: false,
@@ -118,6 +121,8 @@ const Produto = () => {
     }
     if (!produto.preco.trim()) {
       camposComErro.preco = "Preço é obrigatório";
+    } else if (normalizarPreco(produto.preco) <= 0) {
+      camposComErro.preco = "Preço deve ser maior que zero";
     }
     if (!produto.categoriaId.trim()) {
       camposComErro.categoriaId = "Categoria é obrigatório";
@@ -140,18 +145,17 @@ const Produto = () => {
 
     const produtoParaEnviar = {
       ...produto,
-      preco: Number(produto.preco.replace(/\./g, "").replace(",", ".")),
+      preco: normalizarPreco(produto.preco),
       estoqueMinimo:
         produto.estoqueMinimo === "" ? null : Number(produto.estoqueMinimo),
     };
 
     const camposComErro = validarProduto(e.currentTarget.elements.estoqueMinimo.validity);
     if (Object.keys(camposComErro).length > 0) {
-      mostrarMensagem(consolidarErros(camposComErro), "erro");
 
       if (!produto.nome.trim()) {
         nomeInputRef.current?.focus();
-      } else if (!produto.preco.trim()) {
+      } else if (camposComErro.preco) {
         precoInputRef.current?.focus();
       } else if (!produto.categoriaId.trim()) {
         categoriaSelectRef.current?.focus();
@@ -185,7 +189,7 @@ const Produto = () => {
       const dados = error.response?.data;
       const erros = errosDaApi(dados);
       setCamposInvalidos(erros);
-      mostrarMensagem(consolidarErros(erros) || dados?.message || mensagemPadrao, "erro");
+      if (Object.keys(erros).length === 0) mostrarMensagem(dados?.message || mensagemPadrao, "erro");
       return;
     }
   };
@@ -205,16 +209,7 @@ const Produto = () => {
             : "Adicione novos produtos ao sistema"}
         </p>
       </div>
-      <div className="toast-container" role="status" aria-live="polite">
-        {mensagens.map((mensagem) => (
-          <div
-            key={mensagem.id}
-            className={`form-message form-message-${mensagem.tipo}`}
-          >
-            {mensagem.texto}
-          </div>
-        ))}
-      </div>
+      <AvisosFormulario mensagens={mensagens} campos={camposInvalidos} />
       <div className="produto-card cadastro-base-card">
         <form className="produto-form" onSubmit={handleSubmit} noValidate>
           <div className="form-group">

@@ -1,5 +1,6 @@
+import AvisosFormulario from "../../../components/AvisosFormulario";
 import ErroCampo from "../../../components/ErroCampo";
-import { consolidarErros, errosDaApi, incluirMensagem, removerErros } from "../../../utils/errosFormulario.mjs";
+import { errosDaApi, incluirMensagem, removerErros } from "../../../utils/errosFormulario.mjs";
 import React, { useState, useEffect, useRef } from "react";
 import "./Colaborador.css";
 import {
@@ -52,7 +53,7 @@ const Colaborador = () => {
 
     setColaborador({ ...colaborador, [name]: value });
 
-    if (camposInvalidos[name]) {
+    if (camposInvalidos[name] && value.trim()) {
       setCamposInvalidos((camposAtuais) => ({
         ...camposAtuais,
         [name]: false,
@@ -66,7 +67,7 @@ const Colaborador = () => {
       [name]: value,
     }));
 
-    if (camposInvalidos[name]) {
+    if (camposInvalidos[name] && (name === "cpf" || name === "cnpj" ? !erroDocumento(name, value) : value.trim())) {
       setCamposInvalidos((camposAtuais) => ({
         ...camposAtuais,
         [name]: false,
@@ -114,7 +115,6 @@ const Colaborador = () => {
 
     const camposComErro = validarColaborador();
     if (Object.keys(camposComErro).length > 0) {
-      mostrarMensagem(consolidarErros(camposComErro), "erro");
 
       if (!colaborador.nome.trim()) {
         nomeInputRef.current?.focus();
@@ -154,7 +154,7 @@ const Colaborador = () => {
       if (campo === "cpf") {
         cpfInputRef.current?.focus();
       }
-      mostrarMensagem(consolidarErros(erros) || dados?.message || mensagemPadrao, "erro");
+      if (Object.keys(erros).length === 0) mostrarMensagem(dados?.message || mensagemPadrao, "erro");
       return;
     }
   };
@@ -174,16 +174,7 @@ const Colaborador = () => {
             : "Adicione novos colaboradores ao sistema"}
         </p>
       </div>
-      <div className="toast-container" role="status" aria-live="polite">
-        {mensagens.map((mensagem) => (
-          <div
-            key={mensagem.id}
-            className={`form-message form-message-${mensagem.tipo}`}
-          >
-            {mensagem.texto}
-          </div>
-        ))}
-      </div>
+      <AvisosFormulario mensagens={mensagens} campos={camposInvalidos} />
       <div className="colaborador-card cadastro-base-card">
         <form className="colaborador-form" onSubmit={handleSubmit}>
           <div className="form-group">

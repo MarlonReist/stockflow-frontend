@@ -8,14 +8,18 @@ const rotulosEndereco = {
   municipio: "Cidade",
 };
 
-export function consolidarErros(campos) {
-  const { endereco, ...erros } = campos;
-  const mensagensEndereco = typeof endereco === "string"
-    ? [endereco]
-    : Object.entries(endereco ?? {}).map(
-        ([campo, mensagem]) => (rotulosEndereco[campo] ?? campo) + " — " + mensagem,
-      );
-  return [...new Set([...Object.values(erros), ...mensagensEndereco].filter(Boolean))].join("\n");
+export function primeiroErro(campos) {
+  for (const [campo, erro] of Object.entries(campos)) {
+    if (typeof erro === "string" && erro) return erro;
+    if (campo === "endereco" && erro) {
+      const pendente = Object.entries(erro).find(([, mensagem]) => mensagem);
+      if (pendente) {
+        const [chave, mensagem] = pendente;
+        return (rotulosEndereco[chave] ?? chave) + " — " + mensagem;
+      }
+    }
+  }
+  return "";
 }
 
 export function errosDaApi(dados) {

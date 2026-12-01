@@ -248,9 +248,11 @@ const Login = () => {
                   required
                   value={loginRecuperacao}
                   onChange={(event) => {
-                    setLoginRecuperacao(event.target.value);
-                    setErroCampoRecuperacao("");
-                    setErroRecuperacao("");
+                    const valor = event.target.value;
+                    setLoginRecuperacao(valor);
+                    const erroPendente = erroCampoRecuperacao ? erroEmailRecuperacao(valor) : "";
+                    setErroCampoRecuperacao(erroPendente);
+                    setErroRecuperacao(erroPendente);
                   }}
                   placeholder="Digite seu e-mail"
                   className={erroCampoRecuperacao ? "input-error" : ""}

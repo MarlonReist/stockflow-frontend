@@ -1,5 +1,6 @@
+import AvisosFormulario from "../../components/AvisosFormulario";
 import ErroCampo from "../../components/ErroCampo";
-import { consolidarErros, errosDaApi, incluirMensagem, removerErros } from "../../utils/errosFormulario.mjs";
+import { errosDaApi, incluirMensagem, removerErros } from "../../utils/errosFormulario.mjs";
 import React, { useEffect, useRef, useState } from "react";
 import {
   FiArrowLeft,
@@ -559,7 +560,7 @@ const CadastroOrdemServico = () => {
       [name]: value,
     }));
 
-    if (camposInvalidos[name]) {
+    if (camposInvalidos[name] && value.trim()) {
       setCamposInvalidos((camposAtuais) => ({
         ...camposAtuais,
         [name]: false,
@@ -579,7 +580,7 @@ const CadastroOrdemServico = () => {
       clienteNome: clienteEncontrado ? clienteEncontrado.nome : "",
     }));
 
-    if (camposInvalidos.clienteId) {
+    if (camposInvalidos.clienteId && clienteEncontrado) {
       setCamposInvalidos((camposAtuais) => ({
         ...camposAtuais,
         clienteId: false,
@@ -599,7 +600,7 @@ const CadastroOrdemServico = () => {
       colaboradorNome: colaboradorEncontrado ? colaboradorEncontrado.nome : "",
     }));
 
-    if (camposInvalidos.colaboradorId) {
+    if (camposInvalidos.colaboradorId && colaboradorEncontrado) {
       setCamposInvalidos((camposAtuais) => ({
         ...camposAtuais,
         colaboradorId: false,
@@ -620,7 +621,7 @@ const CadastroOrdemServico = () => {
       tipoOrdemServicoNome: tipoEncontrado ? tipoEncontrado.nome : "",
     }));
 
-    if (camposInvalidos.tipoOrdemServicoId) {
+    if (camposInvalidos.tipoOrdemServicoId && tipoEncontrado) {
       setCamposInvalidos((camposAtuais) => ({
         ...camposAtuais,
         tipoOrdemServicoId: false,
@@ -831,7 +832,6 @@ const CadastroOrdemServico = () => {
     setCamposInvalidos(camposComErro);
 
     if (Object.keys(camposComErro).length > 0) {
-      mostrarMensagem(consolidarErros(camposComErro), "erro");
       if (camposComErro.colaboradorId) {
         colaboradorIdInputRef.current?.focus();
       } else {
@@ -873,10 +873,9 @@ const CadastroOrdemServico = () => {
       const dados = error.response?.data;
       const erros = errosDaApi(dados);
       setCamposInvalidos(erros);
-      mostrarMensagem(
-        consolidarErros(erros) || dados?.message || "Não foi possível agendar a ordem de serviço.",
-        "erro",
-      );
+      if (Object.keys(erros).length === 0) {
+        mostrarMensagem(dados?.message || "Não foi possível agendar a ordem de serviço.", "erro");
+      }
     } finally {
       setAgendando(false);
     }
@@ -893,7 +892,6 @@ const CadastroOrdemServico = () => {
     const camposComErro = validarOrdem();
 
     if (Object.keys(camposComErro).length > 0) {
-      mostrarMensagem(consolidarErros(camposComErro), "erro");
 
       if (!modoEdicao && (!ordem.clienteId || !ordem.clienteNome)) {
         clienteIdInputRef.current?.focus();
@@ -1021,7 +1019,7 @@ const CadastroOrdemServico = () => {
       const dados = error.response?.data;
       const erros = errosDaApi(dados);
       setCamposInvalidos(erros);
-      mostrarMensagem(consolidarErros(erros) || dados?.message || mensagemPadrao, "erro");
+      if (Object.keys(erros).length === 0) mostrarMensagem(dados?.message || mensagemPadrao, "erro");
     }
   };
 
@@ -2037,16 +2035,7 @@ const CadastroOrdemServico = () => {
         </div>
       )}
 
-      <div className="toast-container">
-        {mensagens.map((mensagem) => (
-          <div
-            key={mensagem.id}
-            className={`form-message form-message-${mensagem.tipo}`}
-          >
-            {mensagem.texto}
-          </div>
-        ))}
-      </div>
+      <AvisosFormulario mensagens={mensagens} campos={camposInvalidos} />
     </div>
   );
 };

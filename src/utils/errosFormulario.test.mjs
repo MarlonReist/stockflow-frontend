@@ -1,18 +1,22 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { consolidarErros, errosDaApi, incluirMensagem, removerErros } from "./errosFormulario.mjs";
+import { primeiroErro, errosDaApi, incluirMensagem, removerErros } from "./errosFormulario.mjs";
 import { erroEmailRecuperacao } from "./emailRecuperacao.mjs";
 
-test("consolida documentos e campos do endereço em um único resumo", () => {
-  const resumo = consolidarErros({
+test("mostra um erro por vez até corrigir todos os campos", () => {
+  const campos = {
     nome: "Nome é obrigatório",
     cpf: "CPF inválido",
     endereco: { cep: "CEP inválido", numero: "Campo obrigatório", uf: "Campo obrigatório" },
-  });
-  assert.equal(resumo, [
-    "Nome é obrigatório", "CPF inválido", "CEP — CEP inválido",
-    "Número — Campo obrigatório", "Estado — Campo obrigatório",
-  ].join("\n"));
+  };
+  assert.equal(primeiroErro(campos), "Nome é obrigatório");
+  campos.nome = false;
+  assert.equal(primeiroErro(campos), "CPF inválido");
+  campos.cpf = false;
+  assert.equal(primeiroErro(campos), "CEP — CEP inválido");
+  campos.endereco.cep = undefined;
+  assert.equal(primeiroErro(campos), "Número — Campo obrigatório");
+  assert.equal(primeiroErro({ nome: false, endereco: { cep: undefined } }), "");
 });
 
 test("usa os erros por campo da API e mantém compatibilidade com a resposta de documento", () => {

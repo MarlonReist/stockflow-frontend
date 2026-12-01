@@ -1,5 +1,6 @@
+import AvisosFormulario from "../../../components/AvisosFormulario";
 import ErroCampo from "../../../components/ErroCampo";
-import { consolidarErros, errosDaApi, incluirMensagem, removerErros } from "../../../utils/errosFormulario.mjs";
+import { errosDaApi, incluirMensagem, removerErros } from "../../../utils/errosFormulario.mjs";
 import React, { useState, useEffect, useRef } from "react";
 import "./Cadastro.css";
 import { cadastrarSaida } from "../../../services/saidaEstoqueService";
@@ -22,7 +23,7 @@ const CadastroSaida = () => {
     const { name, value } = e.target;
     setSaida({ ...saida, [name]: value });
 
-    if (camposInvalidos[name]) {
+    if (camposInvalidos[name] && value.trim()) {
       setCamposInvalidos((camposAtuais) => ({
         ...camposAtuais,
         [name]: false,
@@ -71,7 +72,6 @@ const CadastroSaida = () => {
 
     const camposComErro = validarCadastro();
     if (Object.keys(camposComErro).length > 0) {
-      mostrarMensagem(consolidarErros(camposComErro), "erro");
 
       if (!saida.almoxarifadoId.trim()) {
         almoxarifadoSelectRef.current?.focus();
@@ -89,7 +89,7 @@ const CadastroSaida = () => {
       const dados = error.response?.data;
       const erros = errosDaApi(dados);
       setCamposInvalidos(erros);
-      mostrarMensagem(consolidarErros(erros) || dados?.message || mensagemPadrao, "erro");
+      if (Object.keys(erros).length === 0) mostrarMensagem(dados?.message || mensagemPadrao, "erro");
       return;
     }
   };
@@ -140,16 +140,7 @@ const CadastroSaida = () => {
           </div>
         </form>
       </div>
-      <div className="toast-container">
-        {mensagens.map((mensagem) => (
-          <div
-            key={mensagem.id}
-            className={`form-message form-message-${mensagem.tipo}`}
-          >
-            {mensagem.texto}
-          </div>
-        ))}
-      </div>
+      <AvisosFormulario mensagens={mensagens} campos={camposInvalidos} />
     </div>
   );
 };

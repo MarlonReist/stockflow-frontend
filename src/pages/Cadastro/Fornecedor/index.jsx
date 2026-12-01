@@ -1,5 +1,6 @@
+import AvisosFormulario from "../../../components/AvisosFormulario";
 import ErroCampo from "../../../components/ErroCampo";
-import { consolidarErros, errosDaApi, incluirMensagem, removerErros } from "../../../utils/errosFormulario.mjs";
+import { errosDaApi, incluirMensagem, removerErros } from "../../../utils/errosFormulario.mjs";
 import React, { useState, useEffect, useRef } from "react";
 import "./Fornecedor.css";
 import {
@@ -53,7 +54,7 @@ const Fornecedor = () => {
     consultaCnpj.marcarCampoManual(name);
     setFornecedor((atual) => ({ ...atual, [name]: value }));
 
-    if (camposInvalidos[name]) {
+    if (camposInvalidos[name] && value.trim()) {
       setCamposInvalidos((camposAtuais) => ({
         ...camposAtuais,
         [name]: false,
@@ -67,7 +68,7 @@ const Fornecedor = () => {
       [name]: value,
     }));
 
-    if (camposInvalidos[name]) {
+    if (camposInvalidos[name] && !erroDocumento("cnpj", value)) {
       setCamposInvalidos((camposAtuais) => ({
         ...camposAtuais,
         [name]: false,
@@ -109,7 +110,6 @@ const Fornecedor = () => {
 
     const camposComErro = validarFornecedor();
     if (Object.keys(camposComErro).length > 0) {
-      mostrarMensagem(consolidarErros(camposComErro), "erro");
 
       if (!fornecedor.nome.trim()) {
         nomeInputRef.current?.focus();
@@ -145,7 +145,7 @@ const Fornecedor = () => {
       if (campo === "cnpj") {
         cnpjInputRef.current?.focus();
       }
-      mostrarMensagem(consolidarErros(erros) || dados?.message || mensagemPadrao, "erro");
+      if (Object.keys(erros).length === 0) mostrarMensagem(dados?.message || mensagemPadrao, "erro");
       return;
     }
   };
@@ -166,16 +166,7 @@ const Fornecedor = () => {
             : "Adicione novos fornecedores ao sistema"}
         </p>
       </div>
-      <div className="toast-container" role="status" aria-live="polite">
-        {mensagens.map((mensagem) => (
-          <div
-            key={mensagem.id}
-            className={`form-message form-message-${mensagem.tipo}`}
-          >
-            {mensagem.texto}
-          </div>
-        ))}
-      </div>
+      <AvisosFormulario mensagens={mensagens} campos={camposInvalidos} />
       <div className="fornecedor-card cadastro-base-card">
         <form className="fornecedor-form" onSubmit={handleSubmit}>
           <div className="form-group">
